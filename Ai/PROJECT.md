@@ -30,7 +30,8 @@ docs/
 ├── DESIGN_BRIEF.md           # 创意方向 ×3 + 定稿视觉语言
 ├── PROJECT_INVENTORY.md      # 本机作品线索只读盘点
 ├── CONTENT_QUESTIONS.md      # 待用户确认清单
-└── PERFORMANCE_BUDGET.md     # 性能预算
+├── PERFORMANCE_BUDGET.md     # 性能预算
+└── ART_PROMPTS.md            # AI 位图替换交接清单（当前为程序化占位图）
 ```
 
 ## 设计 Token（外壳）
