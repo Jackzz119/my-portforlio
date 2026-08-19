@@ -1,0 +1,49 @@
+{
+  "source": "https://github.com/Jackzz119/my-workspace.git",
+  "skillsDir": ".claude/skills",
+  "skills": {},
+  "shelf": {
+    "skills/_common/shelf-ops": {
+      "sourceCommit": null,
+      "contentHash": "sha256:d847fb8b6044ed2e1b06f836968cd0d25bde75e3f67b1a95f08d034ed9d42b30",
+      "pulledAt": "2026-08-19",
+      "localPath": "shelf-ops"
+    },
+    "agents/codex/AGENTS.md": {
+      "sourceCommit": null,
+      "contentHash": "sha256:496a15ff6e3368ac9e991521ea656d3c43ee213bf9210ef030cb50052d5245a3",
+      "pulledAt": "2026-08-19",
+      "localPath": "AGENTS.md"
+    },
+    "skills/_common/custom-skill": {
+      "sourceCommit": null,
+      "contentHash": "sha256:bc851a2545acd350229fd9fbf55ca8009ebe75d5197333b67e86f0480f679d77",
+      "pulledAt": "2026-08-19",
+      "localPath": "custom-skill"
+    },
+    "skills/_common/feature": {
+      "sourceCommit": null,
+      "contentHash": "sha256:d51d8a58f6f5bb8d1d29bfecb96f62a8aa3799182da4631ce062e275577ffdf2",
+      "pulledAt": "2026-08-19",
+      "localPath": "feature"
+    },
+    "skills/_common/intj": {
+      "sourceCommit": null,
+      "contentHash": "sha256:dedc3eeeea71be8821786bbbfb3a1d8192d4c5da25835452afeceeb6239d6ea8",
+      "pulledAt": "2026-08-19",
+      "localPath": "intj"
+    },
+    "skills/_common/logman": {
+      "sourceCommit": null,
+      "contentHash": "sha256:b21e07da3a4c594217eb32852cc2760579b4b56f69f1c063d882e0bef2461d4b",
+      "pulledAt": "2026-08-19",
+      "localPath": "logman"
+    },
+    "skills/_common/vc": {
+      "sourceCommit": null,
+      "contentHash": "sha256:ceb83df49a30da637d24baefaa3bb590de738bba81b3a96d6f49ebac4486291d",
+      "pulledAt": "2026-08-19",
+      "localPath": "vc"
+    }
+  }
+}

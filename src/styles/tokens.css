@@ -1,0 +1,36 @@
+:root {
+  --bg: #101010;
+  --bg-raised: #161615;
+  --surface: #1c1c1a;
+  --surface-2: #232320;
+  --line: rgba(254, 254, 254, 0.09);
+  --line-strong: rgba(254, 254, 254, 0.16);
+  --text: #fefefe;
+  --text-dim: rgba(254, 254, 254, 0.64);
+  --text-faint: rgba(254, 254, 254, 0.4);
+  --coral: #ff6363;
+  --coral-soft: rgba(255, 99, 99, 0.14);
+  --green: #59d499;
+  --green-soft: rgba(89, 212, 153, 0.12);
+  --magenta: #cf2f98;
+
+  /* Themed per project page; default = workshop coral */
+  --accent: var(--coral);
+  --accent-2: var(--green);
+  --accent-soft: rgba(255, 99, 99, 0.12);
+
+  --font-ui: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-card: 8px;
+  --radius-chip: 6px;
+
+  --dur-press: 100ms;
+  --dur-hover: 180ms;
+  --dur-panel: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --nav-h: 64px;
+  --content-max: 1120px;
+}
