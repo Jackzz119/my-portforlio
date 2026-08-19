@@ -433,46 +433,88 @@ function orbital() {
   save(c, "orbital.png");
 }
 
-// ---------- 7. sprite (transparent) ----------
+// ---------- 7. og image (1200×630 social card) ----------
+
+function ogImage() {
+  const c = makeCanvas(1200, 630);
+  fillBg(c, hex("#101010"));
+  for (let y = 0; y < c.h; y++)
+    for (let x = 0; x < c.w; x++) {
+      const n = fbm(x, y, 11, 4, 260);
+      add(c, x, y, [18, 17, 16], n * 0.5);
+    }
+  // compact workbench on the right, matching hero composition
+  const cx = 880;
+  const cy = 315;
+  glow(c, cx, cy + 170, 300, "#ff6363", 0.18);
+  rrect(c, cx - 240, cy - 175, 480, 350, 32, "#191917", 1, 3);
+  const accents = ["#f0b27a", "#f2b134", "#ff6363", "#59d499"];
+  const faces = ["#e9d9c2", "#f2b134", "#ff8a8a", "#8fe3bd"];
+  const mw = 200;
+  const mh = 135;
+  const gap = 18;
+  for (let i = 0; i < 4; i++) {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const mx = cx - mw - gap / 2 + col * (mw + gap);
+    const my = cy - mh - gap / 2 + row * (mh + gap);
+    glow(c, mx + mw / 2, my + mh / 2, 140, accents[i], 0.1);
+    rrect(c, mx, my, mw, mh, 14, "#242422", 1, 2);
+    rrect(c, mx + 18, my + 20, mw - 36, mh - 52, 9, faces[i], 0.92, 2);
+    glow(c, mx + mw - 18, my + 16, 18, accents[i], 0.9);
+    rrect(c, mx + mw / 2 - 34, my + mh - 18, 68, 6, 3, "#0c0c0c", 1, 1);
+  }
+  // left-side wordmark built from block letters: "CZ" monogram + coral bar
+  rrect(c, 90, 470, 210, 10, 5, "#ff6363", 1, 2);
+  glow(c, 195, 475, 60, "#ff6363", 0.3);
+  // grid ticks on the left, hinting at the workshop's engineering side
+  for (let x = 90; x < 560; x += 22) {
+    const tall = (x - 90) % 110 === 0;
+    const h = tall ? 20 : 9;
+    for (let s = 0; s < h; s++) blend(c, x, 540 + s, [200, 200, 196], tall ? 0.3 : 0.14);
+  }
+  grain(c, 7, 3);
+  vignette(c, 0.45);
+  save(c, "og.png");
+}
+
+// ---------- 8. sprite (transparent) ----------
 
 function sprite() {
   const c = makeCanvas(512, 512, true);
   const cx = 256;
   const cy = 270;
-  // outer glow
-  glow(c, cx, cy, 240, "#ff8a5c", 0.5);
-  // ember body: stacked radial layers for a hand-painted feel
-  for (let r = 170; r > 0; r -= 2) {
+  // restrained outer glow — keeps the silhouette readable at 56px
+  glow(c, cx, cy, 210, "#ff8a5c", 0.35);
+  // crisp ember body with a warm vertical gradient
+  for (let r = 168; r > 0; r -= 1) {
     const f = r / 170;
-    const col = [
-      255 - f * 40,
-      99 + (1 - f) * 90,
-      92 + (1 - f) * 60,
-    ];
-    for (let a = 0; a < Math.PI * 2; a += 0.02) {
-      const wobble = 1 + Math.sin(a * 3 + f * 8) * 0.03 * f;
+    const col = [255 - f * 40, 99 + (1 - f) * 90, 92 + (1 - f) * 60];
+    const step = 0.02 + (1 - f) * 0.01;
+    for (let a = 0; a < Math.PI * 2; a += step) {
+      const wobble = 1 + Math.sin(a * 3 + f * 8) * 0.025 * f;
       const x = Math.round(cx + Math.cos(a) * r * wobble);
       const y = Math.round(cy + Math.sin(a) * r * wobble * 0.96 - f * 14);
-      add(c, x, y, col, 0.16);
+      blend(c, x, y, col, 1);
     }
   }
   // speckle texture
   for (let k = 0; k < 900; k++) {
     const a = hash(k, 0, 111) * Math.PI * 2;
     const r = hash(k, 0, 113) * 150;
-    add(c, Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.95 - 10), [255, 220, 190], 0.06);
+    blend(c, Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.95 - 10), [255, 220, 190], 0.12);
   }
-  // eyes — simple dark dots with a warm catchlight
-  for (const ex of [-52, 52]) {
-    for (let r = 20; r > 0; r--) {
-      for (let a = 0; a < Math.PI * 2; a += 0.08) {
-        add(c, Math.round(cx + ex + Math.cos(a) * r), Math.round(cy - 20 + Math.sin(a) * r), [40, 18, 20], 0.3);
+  // eyes — larger dark dots with a warm catchlight
+  for (const ex of [-56, 56]) {
+    for (let r = 26; r > 0; r--) {
+      for (let a = 0; a < Math.PI * 2; a += 0.1) {
+        blend(c, Math.round(cx + ex + Math.cos(a) * r), Math.round(cy - 22 + Math.sin(a) * r), [40, 18, 20], 1);
       }
     }
-    glow(c, cx + ex - 5, cy - 27, 7, "#fff4e0", 0.9);
+    glow(c, cx + ex - 7, cy - 31, 7, "#fff4e0", 0.8);
   }
   // tiny mouth
-  rrect(c, cx - 9, cy + 22, 18, 6, 3, "#401814", 0.8, 1);
+  rrect(c, cx - 11, cy + 26, 22, 8, 4, "#401814", 1, 1);
   save(c, "sprite.png");
 }
 
@@ -482,5 +524,6 @@ nightShift();
 realtimePlatform();
 operatorPortal();
 orbital();
+ogImage();
 sprite();
 console.log("done → public/assets/");

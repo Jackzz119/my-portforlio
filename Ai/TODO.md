@@ -57,3 +57,10 @@
 - [ ] 项目 Web 原型 iframe 内嵌 playable
 - [ ] OG 图自动生成脚本
 - [ ] 案例页 before/after 过程对比滑块
+
+## M3.5 — Art pipeline follow-up (2026-08-19)
+
+- [x] imagegen 服务重试：仍 404，CLI fallback 缺 OPENAI_API_KEY → 程序化管线转正为 v1
+- [x] 新增 1200×630 OG 分享卡（og.jpg，og:image 尺寸元数据补齐）
+- [x] sprite 修复：body/eyes/mouth 改不透明，小尺寸可读（favicon + companion + 404）
+- [ ] imagegen 恢复后用 AI 位图原位替换 public/assets/*（代码零改动）
