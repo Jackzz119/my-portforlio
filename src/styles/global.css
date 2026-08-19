@@ -74,15 +74,15 @@ button {
   color: inherit;
   background: none;
   border: none;
-  cursor: pointer;
   padding: 0;
 }
 
-/* Workshop rule: no OS cursor anywhere except real text entry. */
+/* Workshop rule: the arrow is the only cursor — no I-beam over text, no hand
+   over links/buttons. Real text entry keeps the text caret. */
 html,
 body,
 * {
-  cursor: none;
+  cursor: default;
 }
 
 input,
@@ -1131,7 +1131,6 @@ textarea,
   width: 96px;
   height: 96px;
   margin: 0 auto;
-  cursor: pointer;
   transition: transform var(--dur-press) var(--ease-out);
 }
 

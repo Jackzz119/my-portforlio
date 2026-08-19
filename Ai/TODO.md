@@ -40,7 +40,7 @@
 - [x] 截图 QA：桌面 1440 / 移动 390 / reduced-motion / 3D 非空白像素检测
 - [x] hover/focus/pressed 状态 + 键盘导航 + 触控目标 ≥44px 巡检
 - [x] Ai/PROJECT.md 首轮落盘
-- [x] 全局隐藏系统光标（仅文本输入区保留 caret），3D 场景移除 cursor 改写
+- [x] 全站统一默认箭头光标（无 I 型文本光标/手型），仅输入框保留 caret，3D 场景无 cursor 改写
 - [x] git init + 首轮 commit + 推送 GitHub（Jackzz119/my-portforlio, main）
 
 ## 待用户提供（阻塞上线，非阻塞开发）
