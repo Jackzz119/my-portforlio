@@ -44,6 +44,12 @@
       "contentHash": "sha256:ceb83df49a30da637d24baefaa3bb590de738bba81b3a96d6f49ebac4486291d",
       "pulledAt": "2026-08-19",
       "localPath": "vc"
+    },
+    "agents/claude/CLAUDE.md": {
+      "sourceCommit": null,
+      "contentHash": "sha256:ea35ee946be74a65f8228b312242527e13d349044e779ef06283e23d74ed04a0",
+      "pulledAt": "2026-08-19",
+      "localPath": "CLAUDE.md"
     }
   }
 }
