@@ -433,6 +433,148 @@ textarea,
   }
 }
 
+/* ---------- hero cinema (scroll-scrubbed film) ---------- */
+
+.hero-cinema {
+  display: block;
+  min-height: 0;
+  height: 400vh; /* scroll distance = film length */
+  padding-top: 0;
+  gap: 0;
+}
+
+.cinema-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(62% 52% at 50% 58%, #181713 0%, var(--bg) 72%);
+}
+
+.hero-cinema .hero-stage {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+}
+
+.hero-cinema .hero-stage canvas {
+  touch-action: pan-y; /* vertical scroll stays native on touch */
+}
+
+.cinema-chapter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 6vw;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.cinema-chapter .hero-copy {
+  max-width: 720px;
+}
+
+.cinema-chapter .hero-lede {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cinema-chapter .hero-cta {
+  justify-content: center;
+}
+
+.cinema-title {
+  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.65);
+}
+
+.cinema-sub {
+  margin-top: 14px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+/* later chapters sit lower so the 3D subject stays readable */
+.cinema-chapter-intro {
+  justify-content: flex-end;
+  padding-bottom: 8vh;
+}
+
+.cinema-chapter-tape,
+.cinema-chapter-power,
+.cinema-chapter-stories {
+  justify-content: flex-end;
+  padding-bottom: 11vh;
+}
+
+.cinema-skip {
+  position: absolute;
+  top: calc(var(--nav-h) + 12px);
+  right: 22px;
+  z-index: 3;
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  text-decoration: none;
+  padding: 10px 12px; /* ≥44px touch target via padding */
+}
+
+.cinema-skip:hover {
+  color: var(--coral);
+}
+
+.cinema-hud {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  letter-spacing: 0.06em;
+}
+
+.cinema-hud-bar {
+  width: 72px;
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.cinema-hud-bar i {
+  display: block;
+  height: 100%;
+  background: var(--coral);
+}
+
+@media (max-width: 900px) {
+  .hero-cinema {
+    height: 330vh; /* shorter reel on small screens */
+  }
+  .cinema-chapter .hero-copy {
+    padding: 0;
+  }
+  .cinema-hud {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-chapter {
+    will-change: auto;
+  }
+}
+
 /* ---------- sections ---------- */
 
 .section {

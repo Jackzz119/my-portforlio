@@ -79,7 +79,7 @@ export const projects: Project[] = [
       },
     ],
     links: [
-      { label: "Playable demo", href: null }, // TODO: Cheng to provide
+      { label: "Playable demo", href: "https://sugarspire.todaynook.com/" },
       { label: "Dev log", href: null }, // TODO: Cheng to provide
     ],
     theme: { accent: "#f0b27a", accent2: "#d96c85", accentSoft: "rgba(240, 178, 122, 0.12)" },

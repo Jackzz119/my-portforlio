@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案 C · BOOT SEQUENCE — 开机自检（mockup）</title>
+<style>
+  :root { --bg:#0c0f0c; --line:rgba(89,212,153,.18); --text:#d8ffe9; --dim:rgba(216,255,233,.5);
+    --coral:#ff6363; --green:#59d499; --mono:ui-monospace,monospace; }
+  * { margin:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:var(--mono); }
+  .tag { position:fixed; top:18px; left:24px; font-size:11px; color:var(--coral); z-index:9; }
+  .cinema { height:360vh; }
+  .stage { position:sticky; top:0; height:100vh; display:grid; place-items:center; overflow:hidden;
+    background:radial-gradient(70% 60% at 50% 40%, #0e130e, #070907 75%); }
+  .crt { width:min(84vw,780px); border:1px solid var(--line); border-radius:10px; padding:28px 30px;
+    background:rgba(6,10,7,.75); box-shadow:0 0 80px rgba(89,212,153,.08), inset 0 0 40px rgba(0,0,0,.6);
+    position:relative; }
+  .crt::after { content:""; position:absolute; inset:0; border-radius:10px; pointer-events:none;
+    background:repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.22) 2px 4px); }
+  .log { font-size:clamp(11px,1.4vw,14px); line-height:2.05; white-space:pre-wrap; min-height:14.4em; }
+  .log .ok { color:var(--green); }
+  .log .hi { color:var(--coral); }
+  .cursor { display:inline-block; width:.6em; height:1.1em; background:var(--green); vertical-align:-2px; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  .mods { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:18px; }
+  .mod { border:1px solid var(--line); border-radius:6px; padding:12px 8px; text-align:center; font-size:10px;
+    color:var(--dim); opacity:.18; transform:translateY(8px); transition:.35s; }
+  .mod.on { opacity:1; transform:none; color:var(--text); border-color:rgba(89,212,153,.5);
+    box-shadow:0 0 24px rgba(89,212,153,.12); }
+  .bar { height:6px; border:1px solid var(--line); border-radius:3px; margin-top:16px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:var(--green); }
+  .after { height:100vh; display:grid; place-items:center; color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="tag">MOCKUP C · BOOT SEQUENCE 开机自检</div>
+<div class="cinema" id="cinema">
+  <div class="stage">
+    <div class="crt">
+      <div class="log" id="log"></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="mods" id="mods">
+        <div class="mod">SUGAR SPIRE</div><div class="mod">NIGHT SHIFT</div>
+        <div class="mod">RT PLATFORM</div><div class="mod">OPS PORTAL</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="after">── 自检完成，进入作品列表 ──</div>
+<script>
+const LINES=[
+  [0.00,"WORKSHOP BIOS v2.6 — Cheng Zheng build"],
+  [0.06,"checking bench power .......... <span class='ok'>OK</span>"],
+  [0.14,"warming up soldering iron ..... <span class='ok'>OK</span>"],
+  [0.22,"loading design sense .......... <span class='ok'>OK</span>"],
+  [0.30,"loading engineering rigor ..... <span class='ok'>OK</span>"],
+  [0.38,"mounting cartridge: <span class='hi'>SUGAR_SPIRE.rom</span>"],
+  [0.50,"mounting cartridge: <span class='hi'>NIGHT_SHIFT.rom</span>"],
+  [0.60,"decrypting NDA modules ........ <span class='ok'>ANONYMIZED</span>"],
+  [0.70,"compiling stories ............. <span class='ok'>4 SHIPPED</span>"],
+  [0.82,"<span class='hi'>ALL SYSTEMS GO.</span> scroll on, visitor."],
+];
+const stage=document.getElementById('cinema'), log=document.getElementById('log'),
+      bar=document.getElementById('bar'), mods=[...document.querySelectorAll('.mod')];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function render(){
+  const r=stage.getBoundingClientRect(), p=clamp(-r.top/(r.height-innerHeight),0,1);
+  let html="";
+  LINES.forEach(([at,text])=>{ if(p>=at) html+=text+"\n"; });
+  log.innerHTML=html+'<span class="cursor"></span>';
+  bar.style.width=(p*100)+"%";
+  mods.forEach((m,i)=>m.classList.toggle('on', p>.42+i*.09));
+  requestAnimationFrame(render);
+}
+render();
+</script>
+</body>
+</html>

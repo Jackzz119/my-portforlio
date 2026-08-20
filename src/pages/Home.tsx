@@ -1,92 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { site } from "../config/site.config";
-import { featuredProjects, workbenchModules, type Category } from "../content/projects";
+import { featuredProjects, type Category } from "../content/projects";
 import { workLoop, skillMap } from "../content/profile";
 import { ProjectCard } from "../components/ProjectCard";
 import { Reveal } from "../components/Reveal";
-import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
-import { useWebGLSupport } from "../hooks/useWebGLSupport";
-
-const WorkbenchScene = lazy(() => import("../three/WorkbenchScene"));
+import HeroCinema from "../components/HeroCinema";
 
 const FILTERS: (Category | "All")[] = ["All", "Game", "Web", "Platform", "Experiment"];
-
-function Hero() {
-  const reducedMotion = usePrefersReducedMotion();
-  const webgl = useWebGLSupport();
-  const show3D = webgl && !reducedMotion;
-  const [progress, setProgress] = useState(0);
-  const [hovered, setHovered] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!show3D) return;
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        setProgress(Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.85))));
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [show3D]);
-
-  const hoveredModule = workbenchModules.find((m) => m.slug === hovered);
-
-  return (
-    <section className="hero container" aria-label="Introduction">
-      <div className="hero-copy">
-        <span className="hero-eyebrow mono">
-          <span style={{ color: "var(--green)" }}>●</span> the workshop is open
-        </span>
-        <h1>{site.name}</h1>
-        <p className="hero-role">{site.role}</p>
-        <p className="hero-lede">{site.lede}</p>
-        <p className="hero-sub">{site.sub}</p>
-        <div className="hero-cta">
-          <a className="btn btn-primary" href="#work">
-            View work <span aria-hidden="true">↓</span>
-          </a>
-          <a className="btn btn-ghost" href="#contact">
-            Contact
-          </a>
-        </div>
-      </div>
-      <div className="hero-stage">
-        {show3D ? (
-          <Suspense
-            fallback={
-              <img
-                className="hero-poster"
-                src="/assets/hero-workbench.jpg"
-                alt="The workbench: four project modules docked in a dark metal frame"
-              />
-            }
-          >
-            <WorkbenchScene progress={progress} hovered={hovered} onHover={setHovered} />
-          </Suspense>
-        ) : (
-          <img
-            className="hero-poster"
-            src="/assets/hero-workbench.jpg"
-            alt="The workbench: four project modules docked in a dark metal frame"
-          />
-        )}
-        <p className="hero-hint mono" aria-live="polite">
-          {show3D
-            ? hoveredModule
-              ? `${hoveredModule.title} — ${hoveredModule.category} · click to open`
-              : "the workbench · hover a module"
-            : "static view · modules listed below"}
-        </p>
-      </div>
-    </section>
-  );
-}
 
 export default function Home() {
   const [filter, setFilter] = useState<Category | "All">("All");
@@ -100,7 +21,7 @@ export default function Home() {
 
   return (
     <main>
-      <Hero />
+      <HeroCinema />
 
       <section id="work" className="section container" aria-label="Featured work">
         <Reveal>

@@ -1,10 +1,8 @@
-# ART PROMPTS — AI 位图替换清单（交接给 Codex / imagegen）
+# ART PROMPTS — AI 位图替换清单
 
-> 当前 `public/assets/` 全部为 `tools/generate-art.mjs` 生成的程序化占位图。
-> imagegen 恢复后：按下表逐张生成，**覆盖同名文件即可，代码零改动**。
-> 生成后记得压缩（预算见 docs/PERFORMANCE_BUDGET.md：单图 ≤300KB）：
-> `sips -s format jpeg -s formatOptions 80 --resampleWidth 960 <in.png> --out <out.jpg>`
-> sprite 例外：保留 PNG + alpha，`--resampleWidth 256`。
+> ✅ 已于 2026-08-19 用 imagegen 插件按下表全部生成并替换 `public/assets/`（8 张原位覆盖，代码零改动）。
+> 后处理：`tools/process-generated-art.py` 裁掉底部「AI生成」水印条 → 恢复比例 → 压缩（全部 ≤101KB，预算 300KB）。
+> 如需重新生成，仍按下表 prompt + `python3 tools/process-generated-art.py` 后处理即可。
 
 ## 通用约束（每张都带）
 

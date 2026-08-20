@@ -1,7 +1,7 @@
 # PROJECT — Cheng Zheng 个人作品集（Playable Systems Workshop）
 
-> 最后更新：2026-08-18
-> 状态：Vertical Slice → Full Build（首轮一回合交付中）
+> 最后更新：2026-08-19
+> 状态：Full Build 完成；Hero 已重构为滚动叙事电影（HeroCinema）
 
 ## 一句话定位
 
@@ -11,7 +11,7 @@ Frontend Engineer × Game Developer × Interaction-obsessed Builder 的个人作
 ## 技术栈
 
 - Vite + React 19 + TypeScript（strict）+ React Router
-- Three.js + @react-three/fiber + @react-three/drei（Hero Workbench Core，体验层，不污染路由）
+- Three.js + @react-three/fiber + @react-three/drei（Hero Cinema 滚动叙事，体验层，不污染路由）
 - 纯 CSS variables 设计 token，无 Tailwind，无 UI 框架
 - 内容数据化：`src/content/projects.ts`（typed Project schema）、`src/config/site.config.ts`（TODO 占位）
 
@@ -23,7 +23,8 @@ src/
 ├── content/projects.ts       # Project schema + 6 个项目数据
 ├── content/profile.ts        # 工作循环、技能图谱数据
 ├── components/               # Nav / Footer / ProjectCard / Companion / Reveal ...
-├── three/WorkbenchScene.tsx  # Hero 3D 工作台（idle 呼吸、视差、点击导航、滚动拆解）
+├── three/HeroCinemaScene.tsx # Hero 滚动叙事 3D 电影（五节拍：磁带→开机→作品上映→落座）
+├── three/cinema/tracks.ts    # keyframe 轨道工具（纯函数 f(p)，倒退免费）
 ├── pages/ Home / ProjectDetail / Lab / NotFound
 └── styles/tokens.css + global.css
 docs/

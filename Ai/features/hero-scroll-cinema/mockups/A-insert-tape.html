@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案 A · INSERT TAPE — 磁带开机叙事（mockup）</title>
+<style>
+  :root { --bg:#101010; --surface:#1c1c1a; --line:rgba(254,254,254,.09); --text:#fefefe;
+    --dim:rgba(254,254,254,.64); --coral:#ff6363; --green:#59d499; --mono:ui-monospace,monospace; }
+  * { margin:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:Georgia,serif; }
+  .rail { position:fixed; left:24px; top:50%; transform:translateY(-50%); z-index:9; font-family:var(--mono); font-size:11px; color:var(--dim); }
+  .rail li { list-style:none; padding:6px 0 6px 14px; border-left:2px solid var(--line); transition:.3s; }
+  .rail li.on { color:var(--coral); border-color:var(--coral); }
+  .cinema { height:400vh; }
+  .stage { position:sticky; top:0; height:100vh; overflow:hidden; display:grid; place-items:center;
+    background:radial-gradient(60% 50% at 50% 60%, #1a1917 0%, var(--bg) 70%); }
+  .world { transition:none; transform-origin:center 60%; }
+  /* 机箱 */
+  .console { position:relative; width:340px; height:210px; background:linear-gradient(180deg,#232320,#141413);
+    border:1px solid var(--line); border-radius:14px; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .slot { position:absolute; top:-14px; left:50%; transform:translateX(-50%); width:150px; height:18px;
+    background:#050505; border-radius:6px; border:1px solid var(--line); }
+  .led { position:absolute; top:14px; right:16px; width:10px; height:10px; border-radius:50%; background:#5a2020; transition:.2s; }
+  .led.on { background:var(--green); box-shadow:0 0 12px var(--green); }
+  .glow { position:absolute; inset:0; border-radius:14px; opacity:0; transition:.3s;
+    box-shadow:0 0 90px rgba(255,99,99,.28), inset 0 0 60px rgba(255,99,99,.08); }
+  /* 磁带 */
+  .tape { position:absolute; left:50%; top:-190px; transform:translateX(-50%); width:140px; height:92px;
+    background:linear-gradient(180deg,#2c2b28,#1a1917); border:1px solid var(--line); border-radius:8px; z-index:2; }
+  .tape::before { content:""; position:absolute; inset:12px 14px 34px; border-radius:4px;
+    background:linear-gradient(135deg,#f0b27a,#d96c85); opacity:.9; }
+  .tape::after { content:"SUGAR SPIRE"; position:absolute; bottom:10px; left:14px; font-family:var(--mono); font-size:9px; color:var(--dim); letter-spacing:1px; }
+  /* 四模块 */
+  .mods { position:absolute; inset:44px 22px 20px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .mod { background:#0d0d0c; border:1px solid var(--line); border-radius:6px; opacity:.25; position:relative; overflow:hidden;
+    font-family:var(--mono); font-size:9px; color:var(--dim); display:flex; align-items:flex-end; padding:6px; transition:.3s; }
+  .mod.lit { opacity:1; }
+  .mod.lit::before { content:""; position:absolute; inset:0; opacity:.85; }
+  .mod.lit:nth-child(1)::before { background:linear-gradient(135deg,#f0b27a,#7a4b2a); }
+  .mod.lit:nth-child(2)::before { background:linear-gradient(135deg,#f2b134,#1c2f52); }
+  .mod.lit:nth-child(3)::before { background:linear-gradient(135deg,#ff6363,#131313); }
+  .mod.lit:nth-child(4)::before { background:linear-gradient(135deg,#59d499,#101010); }
+  .mod.lit span { position:relative; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.7); }
+  /* 章节文案 */
+  .chapter { position:absolute; inset:0; display:grid; place-items:center; text-align:center; opacity:0; pointer-events:none; padding:0 8vw; }
+  .chapter h2 { font-size:clamp(28px,4.6vw,54px); font-weight:600; letter-spacing:-.02em; }
+  .chapter p { font-family:var(--mono); font-size:13px; color:var(--dim); margin-top:14px; }
+  .hint { position:absolute; bottom:26px; left:50%; transform:translateX(-50%); font-family:var(--mono); font-size:11px; color:var(--dim); animation:bob 2s infinite; }
+  @keyframes bob { 50% { transform:translate(-50%,6px); } }
+  .after { height:100vh; display:grid; place-items:center; font-family:var(--mono); color:var(--dim); font-size:13px; }
+  .tag { position:fixed; top:18px; left:24px; font-family:var(--mono); font-size:11px; color:var(--coral); z-index:9; }
+</style>
+</head>
+<body>
+<div class="tag">MOCKUP A · INSERT TAPE（推荐）</div>
+<ul class="rail" id="rail">
+  <li>beat 0 · 黑场开场</li><li>beat 1 · 插入磁带</li><li>beat 2 · 世界启动</li>
+  <li>beat 3 · 作品上映</li><li>beat 4 · 落座</li>
+</ul>
+<div class="cinema" id="cinema">
+  <div class="stage">
+    <div class="world" id="world">
+      <div class="console">
+        <div class="glow" id="glow"></div>
+        <div class="slot"></div>
+        <div class="led" id="led"></div>
+        <div class="tape" id="tape"></div>
+        <div class="mods" id="mods">
+          <div class="mod"><span>sugar-spire.jpg</span></div>
+          <div class="mod"><span>night-shift.jpg</span></div>
+          <div class="mod"><span>platform.jpg</span></div>
+          <div class="mod"><span>portal.jpg</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="chapter" data-w="0.00,0.14"><div><h2>a cartridge, a bench, a promise</h2><p>CHENG · PLAYABLE SYSTEMS WORKSHOP</p></div></div>
+    <div class="chapter" data-w="0.14,0.34"><div><h2>insert the tape</h2><p>向下滚动 = 正放 · 向上 = 倒退</p></div></div>
+    <div class="chapter" data-w="0.36,0.56"><div><h2>the world powers on</h2><p>LED 转绿 · 模块列队 · 尘埃升起</p></div></div>
+    <div class="chapter" data-w="0.58,0.82"><div><h2>every module is a story I shipped</h2><p>四张作品主视觉贴进 3D 模块屏幕</p></div></div>
+    <div class="chapter" data-w="0.84,1.01"><div><h2>now pick one ↓</h2><p>镜头拉远 · 无缝落进作品列表</p></div></div>
+    <div class="hint">scroll — the show is scrubbed by you</div>
+  </div>
+</div>
+<div class="after">── 演出结束，自然滑入 Featured Work 列表（无断崖）──</div>
+<script>
+const stage = document.getElementById('cinema');
+const tape = document.getElementById('tape'), led = document.getElementById('led'),
+      glow = document.getElementById('glow'), world = document.getElementById('world'),
+      mods = [...document.querySelectorAll('.mod')],
+      chapters = [...document.querySelectorAll('.chapter')],
+      rail = [...document.querySelectorAll('#rail li')];
+const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
+const seg = (p,a,b)=>clamp((p-a)/(b-a),0,1);
+const ease = t=>t*t*(3-2*t);
+function render(){
+  const r = stage.getBoundingClientRect();
+  const p = clamp(-r.top/(r.height-innerHeight),0,1);
+  // beat1 磁带入槽
+  const ins = ease(seg(p,.14,.32));
+  tape.style.top = (-190 + ins*182)+'px';
+  tape.style.transform = `translateX(-50%) rotate(${(1-ins)*4}deg)`;
+  // 咔哒震动
+  const click = p>.31&&p<.345 ? Math.sin((p-.31)*900)*4*(1-(p-.31)/.035) : 0;
+  // beat2 开机
+  const on = seg(p,.36,.5);
+  led.classList.toggle('on', p>.34);
+  glow.style.opacity = on*.9;
+  // beat3 模块点亮
+  mods.forEach((m,i)=>m.classList.toggle('lit', p>.56+i*.05));
+  // beat4 拉远
+  const back = ease(seg(p,.84,1));
+  world.style.transform = `scale(${1-back*.35}) translateY(${back*40+click}px)`;
+  world.style.opacity = 1-back*.45;
+  // 章节
+  chapters.forEach(c=>{
+    const [a,b]=c.dataset.w.split(',').map(Number);
+    const w=(b-a), o = p<a||p>b?0: p<a+w*.2?seg(p,a,a+w*.2): p>b-w*.2?1-seg(p,b-w*.2,b):1;
+    c.style.opacity=o; c.style.transform=`translateY(${(1-o)*24}px)`;
+  });
+  const beat = p<.14?0:p<.34?1:p<.56?2:p<.82?3:4;
+  rail.forEach((li,i)=>li.classList.toggle('on',i===beat));
+  requestAnimationFrame(render);
+}
+render();
+</script>
+</body>
+</html>
