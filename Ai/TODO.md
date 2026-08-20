@@ -51,6 +51,12 @@
 - [ ] `docs/CONTENT_QUESTIONS.md` 逐项回答（NDA 边界、Orbital 作者范围、可公开素材清单）
 - [ ] 部署目标确认（Vercel / Cloudflare Pages / 自有域名）
 
+## 协议合并（中断待续，新 session 接续）
+
+- [ ] 【先修】AGENTS.md 当前工作区内容只剩一行 `@CLAUDE.md`（无效，Codex 不展开 @引入）——从 git 恢复：`git show HEAD:AGENTS.md`
+- [ ] 合并 AGENTS.md + CLAUDE.md 为一份通用协议（用户已批准方案 A），工具专属段落分侧标注：Claude 扫 `.claude/skills/`，Codex 只认 `~/.codex/skills/`
+- [ ] 软链接：CLAUDE.md 为真身，`ln -sf CLAUDE.md AGENTS.md`，验证 codex exec 能读到暗号测试
+
 ## 后续候选（Brain Dump → 待定）
 
 - [ ] 中英双语切换
