@@ -1,6 +1,6 @@
 # 沉浸式个人空间 · 比稿（three.js + WebGPU）
 
-> 进度：阶段 4 独立验证（2026-12-06 21:35）· 三版都已交回并经主会话核过：A `claude/pitch-a-night-shift-block-725aca @ bb22866`、B `claude/pitch-b-dream-gallery-f294eb @ b81a0ae`、C `claude/pitch-c-deep-dive-327e94 @ 70b1139` · 测试会话按 B → A → C 依次验 · 两份背景调研已交回，结论进总报告 · 5 小时额度 22:30 重置，主会话已约 22:37 巡查唤醒 · 下一步：三版测试结果 → 主会话抽验 → 出比稿总报告（三个 Demo 作附带页面）给用户挑 · 台账：`%APPDATA%\Claude\side-session-notes\local_06f2bfef-1893-4de7-8290-17f3d7beb1b8\main\台账.md` · 恢复时先拉起：主会话无服务；子会话各自的静态服务器（端口见第六节）
+> 进度：阶段 4 独立验证（2026-12-07 02:25 PST）· 三版都通过独立测试（A1–A10 全过）：A `claude/pitch-a-night-shift-block-725aca @ bb22866`、B `claude/pitch-b-dream-gallery-f294eb @ 221ff40`（应修 1 条已修、补验通过）、C `claude/pitch-c-deep-dive-327e94 @ 633df01`（应修 1 条在修，修完补验）· 比稿总报告已写好，等 C 补验后发布 · 下一步：C 补验 → 发布总报告（三个 Demo 作附带页面）给用户挑 → 用户定版后按默认流程深度设计 · 台账：`%APPDATA%\Claude\side-session-notes\local_06f2bfef-1893-4de7-8290-17f3d7beb1b8\main\台账.md` · 恢复时先拉起：主会话无服务；子会话各自的静态服务器（端口见第六节）
 > 状态：**比稿中**（候选区）。用户定案后按 monet「比稿定案」把本主题清出设计系统：选中的晋升、落选的只留 log 进档案。
 > 关联：现行站点 [ai/PROJECT.md](../../../PROJECT.md)（Playable Systems Workshop，React + R3F/WebGL）；上一轮 Hero 比稿 [hero-scroll-cinema](../../../features/hero-scroll-cinema/README.md)。
 
@@ -130,6 +130,6 @@ immersive-world/
 
 | 版本 | 状态 | 一句话取舍 |
 | --- | --- | --- |
-| A 夜班街区 | 已交回 · 独立测试排队中 | 待测试结果 |
-| B 梦境回廊 | 已交回 · 独立测试中 | 待测试结果 |
-| C 深潜 | 已交回 · 独立测试排队中 | 待测试结果 |
+| A 夜班街区 | 独立测试 PASS @ bb22866 · 应修 0 · 可选 6（含主会话抽查 1 条） | 作品展柜最清楚、最像可转的小世界；夜景小店作品集已成流派，要靠「能钻进去的屏幕」站住 |
+| B 梦境回廊 | 独立测试 PASS @ 221ff40 · 应修 1 已修并补验 · 可选 5 | 音乐、色彩、漫游的沉浸感最强；代价最高（作者估 40–55 人日），第一人称有晕动风险 |
+| C 深潜 | 独立测试 PASS @ 633df01 · 应修 1 在修 · 可选 5 | WebGPU 展示最强（鱼群找邻居只有 WebGPU 能做）；也最依赖它，打开一件作品要游 9–11 秒 |
