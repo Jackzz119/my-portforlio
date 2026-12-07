@@ -21,7 +21,7 @@ export function createSnow(count) {
     const r = vec3(hash(i), hash(i.add(7919)), hash(i.add(104729)));
     pos.element(i).assign(vec4(r.mul(B), hash(i.add(31337))));
     vel.element(i).assign(vec4(0));
-  })().compute(count, [256]).setName('snowInit');
+  })().compute(count, [64]).setName('snowInit');
 
   const update = Fn(() => {
     const i = instanceIndex;
@@ -58,7 +58,7 @@ export function createSnow(count) {
     p.addAssign(v.mul(dt));
     pos.element(i).assign(vec4(fmod(p, float(B)), seed));
     vel.element(i).assign(vec4(v, agit.mul(exp(dt.mul(-0.65)))));
-  })().compute(count, [256]).setName('snowUpdate');
+  })().compute(count, [64]).setName('snowUpdate');
 
   // ---- render: camera-facing quads, stretched into streaks by relative speed ----
   const P = pos.toAttribute();

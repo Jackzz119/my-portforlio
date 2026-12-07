@@ -79,7 +79,7 @@ export function createFish({ useGrid, targets, colors }) {
     gridItems = instancedArray(TABLE * CAP, 'uint').setName('gridItems');
     clearGrid = Fn(() => {
       atomicStore(gridCount.element(instanceIndex), uint(0));
-    })().compute(TABLE, [256]).setName('gridClear');
+    })().compute(TABLE, [64]).setName('gridClear');
     binGrid = Fn(() => {
       const i = instanceIndex;
       const h = hashCell(cellOf(pos.element(i).xyz)).toVar();
