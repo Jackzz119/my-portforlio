@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Night Shift Block — Cheng Zheng</title>
+  <meta name="description" content="02:00 AM. A miniature street corner, still on shift — the portfolio of Cheng Zheng, frontend engineer and game developer.">
+  <meta name="theme-color" content="#07090f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090f'/%3E%3Ccircle cx='16' cy='17' r='8' fill='none' stroke='%23ff5d5d' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Monoton&family=Yellowtail&display=swap">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body class="is-loading">
+  <a class="skip-link" href="#list2d" id="skipLink">Skip to project list (2D)</a>
+
+  <div id="stage" aria-hidden="true"></div>
+
+  <!-- loading -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader__clock"><span>02</span><i>:</i><span>00</span></div>
+    <p class="loader__line" id="loaderLine">Warming up the block…</p>
+  </div>
+
+  <!-- intro captions -->
+  <div id="intro" aria-live="polite" hidden>
+    <p class="intro__line" id="introLine"></p>
+    <p class="intro__skip">Click or press any key to skip</p>
+  </div>
+
+  <!-- name card shown at the end of the intro -->
+  <div id="nameCard" aria-hidden="true">
+    <p class="nameCard__name">Cheng Zheng</p>
+    <p class="nameCard__role">Frontend Engineer × Game Developer</p>
+    <p class="nameCard__tag">I turn systems into experiences you can feel.</p>
+  </div>
+
+  <!-- heads-up display -->
+  <header id="hud" aria-label="Controls">
+    <div class="hud__brand">
+      <b>Night Shift Block</b>
+      <span class="hud__clock" id="hudClock">02:00 AM</span>
+      <span class="hud__wx" id="hudWx">Rain · 11°C</span>
+      <span class="hud__backend" id="hudBackend"></span>
+    </div>
+    <div class="hud__controls">
+      <button type="button" class="chip" id="btnSound" aria-pressed="false" title="Sound is off by default">
+        <span class="chip__icon" aria-hidden="true">♪</span><span class="chip__text">Sound off</span>
+      </button>
+      <button type="button" class="chip" id="btnStyle" aria-pressed="false" title="Switch between two moods of the same block">
+        <span class="chip__icon" aria-hidden="true">◐</span><span class="chip__text">02:00 Rain</span>
+      </button>
+      <button type="button" class="chip" id="btnQuality" title="Rendering quality">
+        <span class="chip__icon" aria-hidden="true">▦</span><span class="chip__text">Hi</span>
+      </button>
+      <button type="button" class="chip" id="btnList" aria-controls="list2d" title="All projects as a plain list">
+        <span class="chip__icon" aria-hidden="true">☰</span><span class="chip__text">List</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- label that follows the hovered screen -->
+  <div id="hoverLabel" aria-hidden="true">
+    <span class="hl__ch"></span>
+    <b class="hl__title"></b>
+    <span class="hl__meta"></span>
+    <span class="hl__cta"></span>
+  </div>
+
+  <!-- dock: visit every screen without hunting -->
+  <nav id="dock" aria-label="Screens on the block">
+    <button type="button" class="dock__btn" id="dockPrev" aria-label="Previous stop">◀</button>
+    <button type="button" class="dock__label" id="dockLabel">
+      <span class="dock__ch" id="dockCh">CH —</span>
+      <span class="dock__title" id="dockTitle">Drag to turn the block</span>
+      <span class="dock__where" id="dockWhere">◀ ▶ visits every screen</span>
+    </button>
+    <button type="button" class="dock__btn" id="dockNext" aria-label="Next stop">▶</button>
+  </nav>
+
+  <p id="hint" aria-hidden="true"></p>
+
+  <!-- project card: a late-night TV programme -->
+  <section id="card" class="tv" role="dialog" aria-modal="true" aria-labelledby="cardTitle" hidden>
+    <div class="tv__frame">
+      <header class="tv__bug">
+        <span class="tv__ch" id="cardCh">CH 01</span>
+        <span class="tv__net">Night Shift TV</span>
+        <span class="tv__live"><i aria-hidden="true"></i><span id="cardClock">02:00</span></span>
+      </header>
+      <div class="tv__body" id="cardBody"></div>
+      <footer class="tv__ticker" aria-hidden="true"><div class="tv__marquee" id="cardTicker"></div></footer>
+      <nav class="tv__nav" aria-label="Channels">
+        <button type="button" class="tv__btn" id="cardPrev">◀ <span>Prev ch</span></button>
+        <button type="button" class="tv__btn tv__btn--close" id="cardClose">Back to the street <kbd>Esc</kbd></button>
+        <button type="button" class="tv__btn" id="cardNext"><span>Next ch</span> ▶</button>
+      </nav>
+    </div>
+    <div class="tv__scan" aria-hidden="true"></div>
+  </section>
+
+  <!-- about: the café menu board -->
+  <section id="about" class="menu" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
+    <div class="menu__board" id="aboutBody"></div>
+  </section>
+
+  <!-- contact: the postbox -->
+  <section id="contact" class="post" role="dialog" aria-modal="true" aria-labelledby="contactTitle" hidden>
+    <div class="post__card" id="contactBody"></div>
+  </section>
+
+  <!-- monster speech bubble -->
+  <div id="bubble" aria-live="polite"></div>
+
+  <!-- plain 2D list, also the fallback when 3D is unavailable -->
+  <section id="list2d" class="list" role="dialog" aria-modal="true" aria-labelledby="listTitle" tabindex="-1" hidden>
+    <div class="list__inner" id="listBody"></div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <pre id="debugHud" aria-hidden="true" hidden></pre>
+
+  <noscript>
+    <div class="noscript">Night Shift Block needs JavaScript for the 3D street. Cheng Zheng — Frontend Engineer × Game Developer.</div>
+  </noscript>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
