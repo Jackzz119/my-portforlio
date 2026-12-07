@@ -340,7 +340,7 @@ export async function buildWorld({ scene, content, quality }) {
   const cafeTV = makeScreen(world, {
     id: 'cafe-tv', slug: 'double-shot-lab', tex: imgTex['double-shot-lab'], w: 1.25, h: 0.7, group: on.cafe,
     pos: new THREE.Vector3(2.6, 2.32, -0.35), ry: 45 * D2R, frame: mat.black, where: 'Double Shot Lab café · menu screen',
-    visit: { az: 45 * D2R, el: 0.12, dist: 8.5 },
+    visit: { az: 45 * D2R, el: 0.12, dist: 8.5 }, brightness: 2.1,
   });
   B.add('metalDark', mat.metalDark, cylGeo(0.012, 0.012, 0.6, 2.4, 2.72, -0.55, 4), null, false);
   B.add('metalDark', mat.metalDark, cylGeo(0.012, 0.012, 0.6, 2.8, 2.72, -0.15, 4), null, false);
@@ -1020,7 +1020,7 @@ export async function buildWorld({ scene, content, quality }) {
   function makeScreen(w, o) {
     const hover = uniform(0);
     const tune = uniform(0);
-    const m = M.screenMaterial({ map: o.tex, aspect: o.w / o.h, group: o.group, hover, tune, curvature: o.curvature ?? 0.16, scan: o.scan ?? 240 });
+    const m = M.screenMaterial({ map: o.tex, aspect: o.w / o.h, group: o.group, hover, tune, curvature: o.curvature ?? 0.16, scan: o.scan ?? 240, brightness: o.brightness ?? 1.35 });
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), m);
     screen.position.copy(o.pos);
     screen.rotation.set(0, o.ry, 0);
@@ -1074,7 +1074,7 @@ function addClickable(world, object, info, size, offset = null, hover = null, tu
 function monster({ body, belly, horn, scale = 1, sleepy = 0.6, fangs = false }) {
   const g = new THREE.Group();
   const bodyMat = new THREE.MeshStandardNodeMaterial({ color: body, roughness: 0.65 });
-  bodyMat.emissiveNode = color(body).mul(0.16).mul(M.U.on.shop);
+  bodyMat.emissiveNode = uniform(new THREE.Color(body)).mul(0.16).mul(M.U.on.shop);
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), bodyMat);
   b.scale.set(1.05, 1.0, 0.9);
   b.position.y = 0.32;
@@ -1130,12 +1130,14 @@ function monster({ body, belly, horn, scale = 1, sleepy = 0.6, fangs = false }) 
 function steamPuff(origin, count, height, group) {
   const geo = new THREE.PlaneGeometry(0.22, 0.22);
   const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const o = uniform(origin.clone());
+  const h = uniform(height);
   const id = float(instanceIndex);
-  const seed = M.hash11(id.add(origin.x * 3.1 + origin.z * 1.7));
+  const seed = M.hash11(id.add(o.x.mul(3.1)).add(o.z.mul(1.7)));
   const seed2 = M.hash11(id.mul(1.73).add(5.3));
   const life = fract(time.mul(0.22).add(seed));
-  const base = vec3(float(origin.x).add(seed.sub(0.5).mul(0.25)), float(origin.y), float(origin.z).add(seed2.sub(0.5).mul(0.25)));
-  const wob = vec3(sin(time.mul(1.3).add(seed.mul(20.0))).mul(0.12).mul(life), life.mul(height), cos(time.mul(1.1).add(seed.mul(13.0))).mul(0.12).mul(life));
+  const base = vec3(o.x.add(seed.sub(0.5).mul(0.25)), o.y, o.z.add(seed2.sub(0.5).mul(0.25)));
+  const wob = vec3(sin(time.mul(1.3).add(seed.mul(20.0))).mul(0.12).mul(life), life.mul(h), cos(time.mul(1.1).add(seed.mul(13.0))).mul(0.12).mul(life));
   const sizeK = life.mul(1.6).add(0.4);
   const right = vec3(cameraViewMatrix[0].x, cameraViewMatrix[1].x, cameraViewMatrix[2].x);
   const up = vec3(cameraViewMatrix[0].y, cameraViewMatrix[1].y, cameraViewMatrix[2].y);

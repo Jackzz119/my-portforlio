@@ -32,8 +32,9 @@ export const hash21 = (p) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.545
 
 // Neon flicker: mostly steady, with rare short dips. Deterministic per seed.
 export const flicker = (seed, rate = 13) => {
-  const t = floor(time.mul(rate).add(seed * 7.31));
-  const n = hash11(t.add(seed * 3.17));
+  const s = typeof seed === 'number' ? float(seed) : seed;
+  const t = floor(time.mul(rate).add(s.mul(7.31)));
+  const n = hash11(t.add(s.mul(3.17)));
   return select(n.lessThan(0.035), float(0.3), float(1.0));
 };
 
@@ -152,8 +153,12 @@ export function sidewalkMaterial() {
 // ---------------------------------------------------------------- facades (world-space window grid)
 
 // Windows on upper floors: spacing along the wall, 3.2 units per floor, starting at y = 3.35.
-export function facadeMaterial({ wall = 0x2a2f3a, brick = false, seed = 0, lit = 0.55, spacing = 1.55 } = {}) {
+export function facadeMaterial({ wall = 0x2a2f3a, brick = false, seed: seedN = 0, lit: litN = 0.55, spacing: spacingN = 1.55 } = {}) {
   const m = new THREE.MeshStandardNodeMaterial();
+  const seed = uniform(seedN);
+  const lit = uniform(litN);
+  const spacing = uniform(spacingN);
+  const wallU = uniform(new THREE.Color(wall));
   const n = normalWorld;
   const alongX = abs(n.x).lessThan(0.5);
   const along = select(alongX, positionWorld.x, positionWorld.z);
@@ -163,7 +168,7 @@ export function facadeMaterial({ wall = 0x2a2f3a, brick = false, seed = 0, lit =
   const fx = fract(along.div(spacing));
   const fy = fract(y.div(3.2));
   const face = select(alongX, select(n.z.greaterThan(0.0), float(1.0), float(2.0)), select(n.x.greaterThan(0.0), float(3.0), float(4.0)));
-  const id = vec2(cellX.add(face.mul(31.0)).add(seed), cellY.add(seed * 0.37));
+  const id = vec2(cellX.add(face.mul(31.0)).add(seed), cellY.add(seed.mul(0.37)));
   const h1 = hash21(id);
   const h2 = hash21(id.add(7.7));
   const h3 = hash21(id.add(3.1));
@@ -179,10 +184,10 @@ export function facadeMaterial({ wall = 0x2a2f3a, brick = false, seed = 0, lit =
     const bx = along.mul(2.1).add(row.mul(0.5));
     const mortar = max(smoothstep(0.1, 0.0, fract(by)), smoothstep(0.06, 0.0, fract(bx)));
     const tone = hash21(vec2(floor(bx), row));
-    wallCol = mix(mix(color(wall), color(wall).mul(1.25), tone), color(0x17171a), mortar.mul(0.7));
+    wallCol = mix(mix(wallU, wallU.mul(1.25), tone), color(0x17171a), mortar.mul(0.7));
   } else {
     const nn = mx_noise_float(positionWorld.mul(1.3)).mul(0.5).add(0.5);
-    wallCol = mix(color(wall).mul(0.85), color(wall).mul(1.1), nn);
+    wallCol = mix(wallU.mul(0.85), wallU.mul(1.1), nn);
   }
 
   // inside the window: a lit room seen through glass — ceiling glow, curtains, a silhouette, a mullion cross
@@ -194,7 +199,7 @@ export function facadeMaterial({ wall = 0x2a2f3a, brick = false, seed = 0, lit =
   const sofa = smoothstep(0.31, 0.27, wy).mul(smoothstep(0.15, 0.22, wx)).mul(smoothstep(0.85, 0.78, wx)).mul(step(0.55, h2));
   const room = mix(0.3, 1.0, smoothstep(0.2, 1.0, wy)).add(lamp.mul(0.9));
 
-  const isLit = step(1.0 - lit, h1);
+  const isLit = step(lit.oneMinus(), h1);
   const warm = mix(color(0xffa95a), color(0xffd29a), h2);
   const cool = color(0x8fa9d8);
   const tvBlue = color(0x6c8cff).mul(sin(time.mul(7.0).add(h3.mul(20.0))).mul(0.25).add(0.75));
@@ -221,9 +226,9 @@ export function std(hex, rough = 0.7, metal = 0.0, extra = {}) {
 // Unlit glow that follows a light group (lamps, bulbs, LEDs).
 export function glow(hex, intensity, group, extra = {}) {
   const m = new THREE.MeshBasicNodeMaterial(extra);
-  const base = color(hex);
+  const base = uniform(new THREE.Color(hex));
   const on = group ?? float(1.0);
-  m.colorNode = base.mul(float(0.06).add(on.mul(intensity)));
+  m.colorNode = base.mul(float(0.06).add(on.mul(uniform(intensity))));
   return m;
 }
 
@@ -231,7 +236,7 @@ export function glow(hex, intensity, group, extra = {}) {
 export function interiorMaterial(hex, group, warmth = 0x2a1a10) {
   const m = new THREE.MeshStandardNodeMaterial({ color: hex, roughness: 0.85, side: THREE.BackSide });
   const lift = smoothstep(0.0, 3.0, positionWorld.y.sub(0.15).mod(3.2)).mul(0.6).add(0.4);
-  m.emissiveNode = color(warmth).mul(lift).mul(group).mul(5.0);
+  m.emissiveNode = uniform(new THREE.Color(warmth)).mul(lift).mul(group).mul(5.0);
   return m;
 }
 
@@ -242,9 +247,11 @@ export function neonMaterial(tex, hex, intensity, group, seed = 0) {
   const t = texture(tex, uv());
   const core = t.r;     // tube core
   const halo = t.g;     // baked soft halo
-  const on = group.mul(flicker(seed)).mul(mix(1.0, 0.45, U.dawn));
-  const tube = color(hex).mul(core.mul(0.05)); // unlit glass tube
-  const lit = color(hex).mul(core.mul(intensity).add(halo.mul(intensity * 0.18))).mul(on);
+  const tint = uniform(new THREE.Color(hex));
+  const k = uniform(intensity);
+  const on = group.mul(flicker(uniform(seed))).mul(mix(1.0, 0.45, U.dawn));
+  const tube = tint.mul(core.mul(0.05)); // unlit glass tube
+  const lit = tint.mul(core.mul(k).add(halo.mul(k.mul(0.18)))).mul(on);
   m.colorNode = vec4(tube.add(lit), 1.0);
   return m;
 }
@@ -255,26 +262,28 @@ export function neonMaterial(tex, hex, intensity, group, seed = 0) {
 // scanlines, a rolling bar, static and a hover / tune response. Unlit and HDR so the bloom catches it.
 export function screenMaterial({ map, aspect, group, hover, tune, curvature = 0.16, scan = 240, brightness = 1.35, imageAspect = 16 / 9, overlay = null }) {
   const m = new THREE.MeshBasicNodeMaterial();
-  const sx = aspect > imageAspect ? 1.0 : aspect / imageAspect;
-  const sy = aspect > imageAspect ? imageAspect / aspect : 1.0;
+  const fit = uniform(new THREE.Vector2(aspect > imageAspect ? 1.0 : aspect / imageAspect, aspect > imageAspect ? imageAspect / aspect : 1.0));
+  const curv = uniform(curvature);
+  const scanU = uniform(scan);
+  const bright = uniform(brightness);
 
   const st = uv();
   const c = st.sub(0.5);
   const r2 = dot(c, c);
-  const bc = c.mul(float(1.0).add(r2.mul(curvature)));
+  const bc = c.mul(float(1.0).add(r2.mul(curv)));
   const suv = bc.add(0.5);
   const inside = smoothstep(0.0, 0.012, suv.x).mul(smoothstep(1.0, 0.988, suv.x))
     .mul(smoothstep(0.0, 0.012, suv.y)).mul(smoothstep(1.0, 0.988, suv.y));
 
   // slow drift so the picture feels broadcast, not printed
   const drift = vec2(sin(time.mul(0.11)).mul(0.018), cos(time.mul(0.09)).mul(0.012));
-  const img = suv.sub(0.5).mul(vec2(sx, sy)).mul(0.94).add(0.5).add(drift);
+  const img = suv.sub(0.5).mul(fit).mul(0.94).add(0.5).add(drift);
   const ca = bc.mul(float(0.0035).add(tune.mul(0.02)));
   const rgb = vec3(texture(map, img.add(ca)).r, texture(map, img).g, texture(map, img.sub(ca)).b);
 
-  const lines = sin(suv.y.mul(scan * Math.PI)).mul(0.5).add(0.5);
+  const lines = sin(suv.y.mul(scanU.mul(Math.PI))).mul(0.5).add(0.5);
   const scanMul = mix(1.0, lines, 0.32);
-  const triad = fract(suv.x.mul(scan * 1.4));
+  const triad = fract(suv.x.mul(scanU.mul(1.4)));
   const mask = vec3(
     smoothstep(0.0, 0.33, triad).mul(smoothstep(0.66, 0.33, triad)),
     smoothstep(0.33, 0.66, triad).mul(smoothstep(1.0, 0.66, triad)),
@@ -290,8 +299,7 @@ export function screenMaterial({ map, aspect, group, hover, tune, curvature = 0.
     const o = texture(overlay, suv);
     pic = mix(pic, o.rgb, o.a);
   }
-  const lum = brightness * 1.0;
-  const power = group.mul(float(lum).add(hover.mul(0.9)));
+  const power = group.mul(bright.add(hover.mul(0.9)));
   const out = pic.mul(scanMul).mul(mask).add(bar).mul(vign).mul(power).mul(inside);
   const glass = vec3(0.012, 0.014, 0.02); // off-state glass
   m.colorNode = vec4(out.add(glass), 1.0);

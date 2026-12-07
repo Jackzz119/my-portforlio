@@ -33,6 +33,7 @@ const pitch = (window.__pitch = {
   style: 'rain',
   state: 'loading',
   stats: { rain: 0, rainDrawn: 0, splashSlots: 0, collisionMap: '512x512', fps: 0, drawCalls: 0 },
+  timing: {},
   open: (slug) => (app ? app.openProject(slug) : new Promise((r) => pending.push(() => r(app.openProject(slug))))),
   close: () => (app ? app.closeAny() : Promise.resolve(false)),
   about: () => app?.openAbout(),
@@ -81,6 +82,7 @@ async function boot() {
 
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: FORCE_WEBGL });
   await renderer.init();
+  pitch.timing.rendererInit = Math.round(performance.now());
   const backend = renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2';
   pitch.backend = backend;
   ui.setBackend(backend);
@@ -110,6 +112,7 @@ async function boot() {
 
   ui.loaderLine('Building the street…');
   const world = await buildWorld({ scene, content, quality });
+  pitch.timing.worldBuilt = Math.round(performance.now());
   const rain = createRain({ renderer, world, count: RAIN_COUNT });
   rain.meshes.forEach((m) => scene.add(m));
   const post = createPost(renderer, scene, camera);
@@ -141,6 +144,7 @@ async function boot() {
   } catch (e) {
     // compile on first frame instead
   }
+  pitch.timing.compiled = Math.round(performance.now());
 
   // ---------------------------------------------------------------- state
   let state = 'loading'; // loading · intro · free · flying · card
@@ -734,6 +738,7 @@ async function boot() {
 
     if (firstFrame) {
       firstFrame = false;
+      pitch.timing.firstFrame = Math.round(performance.now());
       pitch.ready = true;
       ui.hideLoader();
       startIntro();

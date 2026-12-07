@@ -898,6 +898,14 @@ a.tv__link:hover { border-color: var(--accent); color: #fff; }
   #hint { bottom: calc(var(--gutter) + 70px + env(safe-area-inset-bottom)); }
 }
 
+@media (max-height: 480px) {
+  .tv__ticker { display: none; }
+  .tv__bug { padding: 10px 16px 8px; }
+  .tv__nav { padding: 8px 12px 10px; }
+  .tv__btn { min-height: 38px; }
+  #nameCard { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.12s !important; }
   .tv__marquee { animation: none; }

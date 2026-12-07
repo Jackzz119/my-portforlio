@@ -73,7 +73,7 @@ export function createRain({ renderer, world, count = RAIN_COUNT }) {
     const h = positionWorld.y.add(20.0).div(60.0);
     const idNode = puddles
       ? select(puddleMask(positionWorld.xz).greaterThan(0.5), float(COL.PUDDLE), float(COL.STREET))
-      : float(id);
+      : uniform(id);
     m.colorNode = vec4(h, idNode.add(0.5).div(8.0), 1.0, 1.0);
     colMats.set(key, m);
     return m;
