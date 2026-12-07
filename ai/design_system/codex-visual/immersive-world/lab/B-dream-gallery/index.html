@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dream Gallery · Cheng Zheng</title>
+<meta name="description" content="Pitch B · Dream Gallery — walk a floating arcade above a pink sea of clouds; every painting is a live world. three.js WebGPU demo.">
+<meta name="theme-color" content="#ffd9e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffc2d4'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23ff6f86'%3E%E2%9C%BF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<a class="skip-link" href="#list" data-action="list">Skip to project list (2D)</a>
+
+<div id="stage" aria-label="3D dream gallery. A text version is in the project list."></div>
+<div id="flash" aria-hidden="true"></div>
+
+<div id="loading" role="status" aria-live="polite">
+  <div class="loading-inner">
+    <p class="eyebrow">Cheng Zheng · Pitch B</p>
+    <h1 class="loading-title">Dream Gallery</h1>
+    <p class="loading-line"><span id="loadingText">Dreaming up the gallery…</span></p>
+    <div class="loading-bar" aria-hidden="true"><i id="loadingBar"></i></div>
+  </div>
+</div>
+
+<div id="intro" aria-hidden="true">
+  <div class="intro-title">
+    <p class="eyebrow">You are entering</p>
+    <h1>Cheng Zheng’s <em>dream gallery</em></h1>
+    <p class="intro-sub">Six works, six halls, six songs — floating above a pink sea of clouds.</p>
+  </div>
+  <button class="intro-skip" type="button" data-action="skip-intro">Skip intro ↵</button>
+</div>
+
+<header id="hud-top" class="hud" hidden>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">✿</span>
+    <span class="brand-name">Cheng Zheng</span>
+    <span class="brand-sub">Dream Gallery</span>
+  </div>
+  <div class="hud-actions">
+    <button type="button" class="chip" data-action="sound" aria-pressed="false" id="btnSound"><span class="ico" aria-hidden="true">♪</span><span class="lbl">Sound off</span></button>
+    <button type="button" class="chip" data-action="style" id="btnStyle" title="Switch atmosphere"><span class="ico" aria-hidden="true">☀</span><span class="lbl">Day</span></button>
+    <button type="button" class="chip" data-action="quality" id="btnQuality" title="Render quality"><span class="lbl">High</span></button>
+    <button type="button" class="chip" data-action="list" id="btnList"><span class="ico" aria-hidden="true">☰</span><span class="lbl">List</span></button>
+    <button type="button" class="chip chip-round" data-action="help" id="btnHelp" aria-label="Controls help">?</button>
+  </div>
+</header>
+
+<div id="hallLabel" class="hall-label" aria-live="polite" hidden>
+  <span class="hall-num" id="hallNum"></span>
+  <span class="hall-title" id="hallTitle"></span>
+  <span class="hall-meta" id="hallMeta"></span>
+</div>
+
+<nav id="hud-bottom" class="hud" aria-label="Gallery navigation" hidden>
+  <button type="button" class="nav-btn" data-action="prev" id="btnPrev" aria-label="Previous hall"><span aria-hidden="true">‹</span><span class="nav-txt" id="prevTxt">Prev</span></button>
+  <button type="button" class="nav-main" data-action="enter" id="btnEnter"><span class="dot" id="enterDot" aria-hidden="true"></span><span id="enterTxt">Enter the painting</span></button>
+  <button type="button" class="nav-btn" data-action="next" id="btnNext" aria-label="Next hall"><span class="nav-txt" id="nextTxt">Next</span><span aria-hidden="true">›</span></button>
+</nav>
+<button type="button" id="btnAbout" class="about-btn hud" data-action="about" hidden><img id="aboutAvatar" alt="" width="28" height="28"><span>About Cheng</span></button>
+
+<div id="hint" class="hint" hidden></div>
+<div id="tip" class="tip" hidden></div>
+
+<section id="card" class="dialog" role="dialog" aria-modal="true" aria-labelledby="cardTitle" hidden>
+  <div class="dialog-backdrop" data-action="close"></div>
+  <article class="dialog-panel" id="cardPanel"></article>
+</section>
+
+<section id="help" class="dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="dialog-backdrop" data-action="close"></div>
+  <article class="dialog-panel help-panel">
+    <button type="button" class="close" data-action="close" aria-label="Close help">×</button>
+    <h2 id="helpTitle">How to wander</h2>
+    <ul class="help-list">
+      <li><b>Look</b> drag anywhere</li>
+      <li><b>Walk</b> W A S D or ↑ ↓ (← → turn) · hold Shift to hurry</li>
+      <li><b>Go there</b> click / tap the floor</li>
+      <li><b>Enter a work</b> click its painting, walk into it, or press E</li>
+      <li><b>Halls</b> ‹ › buttons, or N / B keys</li>
+      <li><b>About Cheng</b> the portrait &amp; guestbook in the lobby, or the About button</li>
+      <li><b>Text version</b> List (L) · <b>Sound</b> M · <b>Close</b> Esc</li>
+    </ul>
+  </article>
+</section>
+
+<section id="list" class="list" aria-labelledby="listTitle" hidden tabindex="-1">
+  <div class="list-inner" id="listInner"></div>
+</section>
+
+<div id="debug" class="debug" hidden></div>
+
+<noscript><div class="noscript">This gallery needs JavaScript. Projects: Sugar Spire · Night Shift Monsters · Real-time Game Platform · Game Operations Platform · Quantum Orbital Visualizer · Double Shot Lab.</div></noscript>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
