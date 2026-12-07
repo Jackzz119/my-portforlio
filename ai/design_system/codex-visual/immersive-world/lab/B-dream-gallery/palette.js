@@ -7,10 +7,10 @@ export const STYLES = {
   day: {
     label: 'Day', icon: '☀',
     skyTop: '#7a9cff', skyMid: '#c3a4ff', horizon: '#ffc6de', below: '#ffbfca',
-    sun: '#fff3df', sunDir: [0.42, 0.72, 0.55], sunI: 3.1, sunDisk: 1.0,
+    sun: '#fff3df', sunDir: [0.78, 0.52, -0.2], sunI: 3.1, sunDisk: 1.0,
     hemiSky: '#ffe2f2', hemiGround: '#ffd0c0', hemiI: 2.1,
     fog: '#ffd3e6', cloudLit: '#fff3f6', cloudShade: '#d3a9f2', water: '#b4ecf2',
-    lantern: 0.15, petalGlow: 0.0, bloom: 0.22, exposure: 1.0, stars: 0.0,
+    lantern: 0.15, petalGlow: 0.0, bloom: 0.22, exposure: 1.0, stars: 0.0, rays: 0.34, raysMax: 0.28,
   },
   dusk: {
     label: 'Dusk', icon: '☾',
@@ -18,12 +18,12 @@ export const STYLES = {
     sun: '#ffb27a', sunDir: [-0.62, 0.17, -0.77], sunI: 2.3, sunDisk: 1.6,
     hemiSky: '#8d7ce0', hemiGround: '#ff9c8a', hemiI: 1.05,
     fog: '#f5a0a6', cloudLit: '#ffc0a8', cloudShade: '#7c64c4', water: '#8e8fe0',
-    lantern: 1.0, petalGlow: 0.55, bloom: 0.5, exposure: 1.0, stars: 1.0,
+    lantern: 1.0, petalGlow: 0.55, bloom: 0.5, exposure: 1.0, stars: 1.0, rays: 0.62, raysMax: 0.5,
   },
 };
 
 const COLOR_KEYS = ['skyTop', 'skyMid', 'horizon', 'below', 'sun', 'hemiSky', 'hemiGround', 'fog', 'cloudLit', 'cloudShade', 'water'];
-const NUM_KEYS = ['sunI', 'sunDisk', 'hemiI', 'lantern', 'petalGlow', 'bloom', 'exposure', 'stars'];
+const NUM_KEYS = ['sunI', 'sunDisk', 'hemiI', 'lantern', 'petalGlow', 'bloom', 'exposure', 'stars', 'rays', 'raysMax'];
 
 export const U = {};
 for (const k of COLOR_KEYS) U[k] = uniform(new Color());

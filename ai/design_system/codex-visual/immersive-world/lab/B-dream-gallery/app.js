@@ -1,7 +1,10 @@
 // Dream Gallery — orchestration: renderer, loop, picking, actions and window.__pitch.
 import * as THREE from 'three/webgpu';
-import { pass, float, vec2, vec4, screenUV, smoothstep, length, saturation } from 'three/tsl';
+import { pass, float, int, vec2, vec4, screenUV, smoothstep, length, saturation } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { godrays } from 'three/addons/tsl/display/GodraysNode.js';
+import { bilateralBlur } from 'three/addons/tsl/display/BilateralBlurNode.js';
+import { depthAwareBlend } from 'three/addons/tsl/display/depthAwareBlend.js';
 import { params, PRESETS, initialQuality, reducedMotion, coarsePointer } from './params.js';
 import { stations, stationAt, nearestStation, stationBySlug, groundAt, NAMES } from './layout.js';
 import { U, STYLES, setStyle, updateStyle, styleName } from './palette.js';
@@ -58,11 +61,20 @@ export async function start({ ui, mode, setDispatch }) {
   marker.visible = false; scene.add(marker);
 
   // post: bloom + soft vignette (high); low quality renders straight to the canvas
-  let pipeline = null, bloomNode = null, usePost = Q.post;
+  let pipeline = null, bloomNode = null, raysNode = null, usePost = Q.post;
   function buildPipeline() {
     pipeline = new THREE.RenderPipeline(renderer);
     const sp = pass(scene, camera);
-    const col = sp.getTextureNode('output');
+    let col = sp.getTextureNode('output');
+    if (Q.godrays) {
+      // volumetric sun shafts: ray-marched through the sun's shadow map (pergola, arches, colonnade)
+      const depth = sp.getTextureNode('depth');
+      raysNode = godrays(depth, camera, world.sun);
+      raysNode.raymarchSteps.value = 44; raysNode.distanceAttenuation.value = 1.4;
+      raysNode.density.value = U.rays.value; raysNode.maxDensity.value = U.raysMax.value;
+      const blurred = bilateralBlur(raysNode.getTextureNode());
+      col = depthAwareBlend(col, blurred.getTextureNode(), depth, camera, { blendColor: U.sun, edgeRadius: int(2), edgeStrength: float(2) });
+    }
     bloomNode = bloom(col, U.bloom.value, 0.55, 0.8);
     const vig = float(1).sub(smoothstep(0.55, 1.3, length(screenUV.sub(0.5).mul(vec2(1.7, 1.3)))).mul(0.22));
     pipeline.outputNode = vec4(saturation(col.add(bloomNode).rgb, 1.16).mul(vig), 1.0);
@@ -331,7 +343,11 @@ export async function start({ ui, mode, setDispatch }) {
     if (!innerWidth || !innerHeight) return; // hidden / zero-size viewport: nothing to draw
     if (canvas.width !== Math.floor(innerWidth * renderer.getPixelRatio()) && innerWidth > 1) fit();
     renderer.info.reset();
-    if (updateStyle(dt)) { world.syncLights(); if (bloomNode) bloomNode.strength.value = U.bloom.value; }
+    if (updateStyle(dt)) {
+      world.syncLights();
+      if (bloomNode) bloomNode.strength.value = U.bloom.value;
+      if (raysNode) { raysNode.density.value = U.rays.value; raysNode.maxDensity.value = U.raysMax.value; }
+    }
     if (intro.active) intro.update(Math.min(raw, 0.25)); // wall-clock: shader warm-up stalls don't stretch the intro
     else { player.update(dt); if (tween) stepTween(dt); }
     camera.updateMatrixWorld();

@@ -132,7 +132,7 @@ const PIECES = [
 ];
 
 export function createAudio() {
-  let ctx = null, master = null, on = false, timer = 0, ambient = null;
+  let ctx = null, master = null, on = false, timer = 0, ambient = null, analyser = null;
   const voices = [];
   const w = new Array(stations.length).fill(0);
 
@@ -148,7 +148,9 @@ export function createAudio() {
     const I = makeInstruments(ctx, noise);
     master = ctx.createGain(); master.gain.value = 0.0001;
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
     master.connect(comp).connect(ctx.destination);
+    comp.connect(analyser);
     const verb = ctx.createConvolver(); verb.buffer = impulse(3.4, 2.4);
     const wet = ctx.createGain(); wet.gain.value = 0.5; verb.connect(wet).connect(master);
     PIECES.forEach((piece) => {
@@ -206,5 +208,13 @@ export function createAudio() {
     },
     weights: w,
     pieceNames: PIECES.map((p) => p.name),
+    // probes for automated checks: per-hall bus gains and output loudness (RMS)
+    gains: () => voices.map((v) => +v.bus.gain.value.toFixed(3)),
+    level() {
+      if (!analyser) return 0;
+      const b = new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(b);
+      let s = 0; for (const x of b) s += x * x;
+      return +Math.sqrt(s / b.length).toFixed(4);
+    },
   };
 }

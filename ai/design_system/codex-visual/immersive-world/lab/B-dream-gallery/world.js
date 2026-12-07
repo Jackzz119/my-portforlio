@@ -85,6 +85,8 @@ function stoneMaterial() {
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0 });
   const ao = mix(0.78, 1.0, smoothstep(-0.2, 1.3, positionWorld.y));
   m.colorNode = attribute('color', 'vec3').mul(ao);
+  // soft pastel bounce: shadows stay coloured instead of going grey (dreams have soft shadows)
+  m.emissiveNode = attribute('color', 'vec3').mul(U.hemiGround).mul(0.16);
   return m;
 }
 function tileMaterial() {
@@ -425,6 +427,18 @@ export async function buildWorld({ scene, quality }) {
     glow.add(box(FRAME.w + 0.04, 0.05, 0.05), SM(st).multiply(M(0, cy + FRAME.h / 2 + 0.02, fz - 0.12)), pastel(accent, 0.1));
     const frameMatrix = SM(st).multiply(M(0, cy, fz, PI));
     frames.push({ st, matrix: frameMatrix, w: FRAME.w, h: FRAME.h });
+    // a runner leading to the painting, and the painting's light pooling on the floor
+    put(stone, st, box(2.2, 0.03, 7.3), M(0, e + 0.015, 6.65), pastel(accent, 0.32));
+    {
+      const lm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      const d = length(uv().sub(0.5).mul(vec2(1.0, 1.35)));
+      lm.colorNode = color(accent);
+      lm.opacityNode = pow(one.sub(smoothstep(0.0, 0.5, d)), 2.0).mul(sin(time.mul(1.3)).mul(0.07).add(0.3));
+      const lp = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.2).rotateX(-PI / 2), lm);
+      const [x, z] = st.toWorld(0, 9.5);
+      lp.position.set(x, e + 0.035, z); lp.rotation.y = st.angle; lp.renderOrder = 2;
+      scene.add(lp);
+    }
     hallProps(st, e, accent, a2);
   }
 
