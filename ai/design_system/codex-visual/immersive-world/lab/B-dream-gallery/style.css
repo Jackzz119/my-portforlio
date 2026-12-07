@@ -63,7 +63,8 @@ img { max-width: 100%; }
     #ffe3ee;
   transition: opacity .8s ease, visibility .8s;
 }
-#loading.done { opacity: 0; visibility: hidden; }
+/* visibility only flips to hidden after the .8s fade: let clicks reach the intro / HUD meanwhile */
+#loading.done { opacity: 0; visibility: hidden; pointer-events: none; }
 .loading-inner { text-align: center; padding: 24px; }
 .eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 800; color: var(--ink-2); }
 .loading-title { margin: 0; font-family: var(--display); font-style: italic; font-weight: 600; font-size: clamp(40px, 8vw, 84px); line-height: 1; color: var(--ink); }
