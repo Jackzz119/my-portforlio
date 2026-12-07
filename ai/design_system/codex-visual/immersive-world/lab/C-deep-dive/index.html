@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Dive — Cheng Zheng</title>
+<meta name="description" content="Cheng Zheng's portfolio as a midnight sea you swim through: each project is a glowing biome whose fish spell its name.">
+<meta name="theme-color" content="#020a14">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<a class="skip-link" href="#list" id="skipLink">Skip to the project list (2D)</a>
+<canvas id="scene" aria-label="Deep Dive: a 3D underwater world. Use the project list button for a plain view."></canvas>
+
+<div id="loader" class="loader" role="status" aria-live="polite">
+  <div class="sonar" aria-hidden="true"><span></span><span></span><span></span></div>
+  <p>Calibrating sonar…</p>
+</div>
+
+<div id="flash" class="flash" aria-hidden="true"></div>
+
+<div id="intro" class="intro" hidden>
+  <h1 class="sr-only">Cheng Zheng — Deep Dive portfolio</h1>
+  <p class="intro-role">Frontend Engineer × Game Developer</p>
+  <p class="intro-tag">I turn systems into experiences you can feel.</p>
+  <p class="intro-hint"><span class="pulse"></span>Click anywhere or press any key to dive</p>
+  <div class="intro-buttons">
+    <button class="btn primary" id="introDive">Dive ↓</button>
+    <button class="btn ghost" id="introSound" aria-pressed="false">Sound off</button>
+    <button class="btn ghost" id="introList">Project list (2D)</button>
+  </div>
+</div>
+
+<header id="hud" class="hud" hidden>
+  <div class="brand">
+    <span class="brand-name">Cheng Zheng</span>
+    <span class="brand-sub">Deep Dive</span>
+  </div>
+  <nav class="compass" aria-label="Compass — tap a mark to swim there">
+    <div class="compass-track" id="compassTrack"><span class="compass-center" aria-hidden="true"></span></div>
+    <div class="depth" aria-label="Depth"><span id="depthVal">16</span><small id="depthUnit"> m deep</small></div>
+  </nav>
+  <div class="hud-buttons">
+    <button class="btn small" id="btnSound" aria-pressed="false">Sound off</button>
+    <button class="btn small" id="btnStyle">Style: Midnight</button>
+    <button class="btn small" id="btnQuality">Quality: High</button>
+    <button class="btn small" id="btnList">Projects (2D)</button>
+    <button class="btn small icon" id="btnHelp" aria-label="Controls help">?</button>
+  </div>
+</header>
+
+<div id="found" class="found" hidden>0/6 biomes found</div>
+<p id="hint" class="hint" hidden></p>
+<div id="actions" class="actions" hidden>
+  <button class="btn" id="btnNext">Next biome →</button>
+  <button class="btn" id="btnSurface">↑ Surface · About</button>
+</div>
+<div id="prompt" class="prompt" hidden><button class="btn primary" id="promptBtn">E · Open</button></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="tapMark" class="tap-mark" aria-hidden="true"></div>
+
+<div id="touch" class="touch" hidden>
+  <div id="joy" class="joy" aria-hidden="true"><div id="joyKnob" class="joy-knob"></div></div>
+  <button class="t-btn t-rise" id="tRise" aria-label="Swim up">▲</button>
+  <button class="t-btn t-dive" id="tDive" aria-label="Swim down">▼</button>
+  <button class="t-btn t-sprint" id="tSprint" aria-label="Sprint">Sprint</button>
+</div>
+
+<section id="card" class="sheet" role="dialog" aria-modal="true" aria-labelledby="cardTitle" hidden></section>
+<section id="about" class="sheet" role="dialog" aria-modal="true" aria-labelledby="aboutName" hidden></section>
+<section id="list" class="list" role="dialog" aria-modal="true" aria-labelledby="listTitle" hidden></section>
+<pre id="debug" class="debug" hidden></pre>
+
+<noscript><p class="noscript">Deep Dive needs JavaScript. Cheng Zheng — Frontend Engineer × Game Developer.</p></noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
