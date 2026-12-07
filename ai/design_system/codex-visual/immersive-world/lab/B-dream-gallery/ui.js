@@ -185,7 +185,7 @@ export function createUI(onAction) {
       el.hint.textContent = text; el.hint.hidden = false; el.hint.classList.remove('fade');
       if (ms) hintTimer = setTimeout(() => el.hint.classList.add('fade'), ms);
     },
-    defaultHint() { return coarsePointer ? 'Drag to look · tap the floor to walk · › next hall · tap a painting to step in' : 'Drag to look · WASD to walk · click the floor to go · click a painting to step in'; },
+    defaultHint() { return coarsePointer ? 'Drag to look · tap the floor to walk · › next hall' : 'Drag to look · WASD to walk · click the floor to go · click a painting to step in'; },
     tip(text, x, y) { if (!text) { el.tip.hidden = true; return; } el.tip.textContent = text; el.tip.hidden = false; el.tip.style.left = `${x}px`; el.tip.style.top = `${y}px`; },
     flash(on, accent) { if (accent) document.documentElement.style.setProperty('--accent', accent); el.flash.style.opacity = on ? '1' : '0'; },
     debug(text) { if (text === null) { el.debug.hidden = true; return; } el.debug.hidden = false; el.debug.textContent = text; },

@@ -84,7 +84,7 @@ export function createPetals({ renderer, scene, count }) {
   const taper = mix(0.42, 1.0, smoothstep(-1.0, 0.35, q.y));
   const e = length(vec2(q.x.div(taper), q.y));
   const notch = step(q.y, abs(q.x).mul(1.4).add(0.74));
-  const fade = float(1).sub(smoothstep(28.0, 62.0, length(positionWorld.sub(cameraPosition))));
+  const fade = float(1).sub(smoothstep(16.0, 40.0, length(positionWorld.sub(cameraPosition))));
   mat.opacityNode = float(1).sub(smoothstep(0.86, 1.0, e)).mul(notch).mul(fade);
   mat.alphaTest = 0.45;
   const c = select(seed.lessThan(0.38), color('#ffb3c8'), select(seed.lessThan(0.58), color('#ff9f90'), select(seed.lessThan(0.74), color('#dcc0ff'), select(seed.lessThan(0.88), color('#ffe6a0'), color('#b6f0d6')))));

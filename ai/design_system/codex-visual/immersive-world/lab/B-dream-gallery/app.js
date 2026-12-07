@@ -325,13 +325,14 @@ export async function start({ ui, mode, setDispatch }) {
   let last = performance.now(), t = 0, frames = 0, acc = 0, lowStreak = 0, first = true;
   function frame() {
     const now = performance.now();
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const raw = (now - last) / 1000;
+    const dt = Math.min(0.05, raw);
     last = now; t += dt;
     if (!innerWidth || !innerHeight) return; // hidden / zero-size viewport: nothing to draw
     if (canvas.width !== Math.floor(innerWidth * renderer.getPixelRatio()) && innerWidth > 1) fit();
     renderer.info.reset();
     if (updateStyle(dt)) { world.syncLights(); if (bloomNode) bloomNode.strength.value = U.bloom.value; }
-    if (intro.active) intro.update(dt);
+    if (intro.active) intro.update(Math.min(raw, 0.25)); // wall-clock: shader warm-up stalls don't stretch the intro
     else { player.update(dt); if (tween) stepTween(dt); }
     camera.updateMatrixWorld();
     world.update(t, camera);
@@ -343,7 +344,7 @@ export async function start({ ui, mode, setDispatch }) {
     if (usePost && pipeline) pipeline.render(); else renderer.render(scene, camera);
     audio.update(player.state.x, player.state.z);
 
-    frames++; acc += dt;
+    frames++; acc += raw;
     if (acc >= 0.5) {
       const fps = frames / acc; frames = 0; acc = 0;
       P.stats.fps = Math.round(fps * 10) / 10;

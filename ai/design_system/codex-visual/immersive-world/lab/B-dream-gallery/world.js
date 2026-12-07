@@ -361,7 +361,7 @@ export async function buildWorld({ scene, quality }) {
     // ring-facing sign, inner frieze, outer gate lettering
     addPlane(st, 6.4, 1.6, 0, 6.5, -0.02, PI, TX.archSign('Cheng Zheng', 'Lobby · About · Guestbook', '#ff8a7a'), { type: 'about' }, { transparent: true });
     addPlane(st, 11, 1.9, 0, 6.6, LOBBY.wall + 0.02, 0, TX.lettering(profile.tagline, profile.role, '#6a3f6e', 2048, 300), null, { transparent: true });
-    addPlane(st, 11.5, 2.4, 0, 6.5, LOBBY.depth + LOBBY.wall + 0.03, 0, TX.lettering('CHENG ZHENG', 'a dream gallery of playable things', '#fffaf4'), null, { transparent: true });
+    addPlane(st, 11.5, 2.4, 0, 6.5, LOBBY.depth + LOBBY.wall + 0.03, 0, TX.lettering('CHENG ZHENG', 'a dream gallery of playable things', '#d9566f'), null, { transparent: true });
     // outer stairs descending into the clouds
     for (let k = 0; k < 16; k++) put(stone, st, box(5, 1, 0.5), M(0, -0.5 - 0.36 * (k + 1), LOBBY.depth + LOBBY.wall + 0.25 + k * 0.5), k % 2 ? '#ffe3d6' : '#ffd0c6');
     put(stone, st, box(0.5, 1.2, 8.5), M(-2.75, -2.6, LOBBY.depth + 4.8, 0, -0.62), pink);

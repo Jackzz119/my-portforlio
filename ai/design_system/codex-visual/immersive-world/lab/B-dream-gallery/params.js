@@ -24,7 +24,7 @@ export const params = {
 // Everything that costs GPU time lives here, so a quality switch is one object swap.
 export const PRESETS = {
   high: { name: 'high', dprCap: 1.5, petals: 200000, livePortals: 3, portalRes: [640, 836], portalSamples: 4, reflection: 0.5, shadowMap: 2048, post: true, godrays: true },
-  low: { name: 'low', dprCap: 1, petals: 120000, livePortals: 2, portalRes: [400, 522], portalSamples: 0, reflection: 0.25, shadowMap: 1024, post: false, godrays: false },
+  low: { name: 'low', dprCap: 1, petals: 120000, livePortals: 2, portalRes: [400, 522], portalSamples: 0, reflection: 0.35, shadowMap: 1024, post: false, godrays: false },
 };
 
 // Not persisted on purpose: every fresh visit (and every test run) starts on the documented default.

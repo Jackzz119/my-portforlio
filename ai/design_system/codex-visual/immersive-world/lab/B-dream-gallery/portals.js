@@ -24,9 +24,10 @@ export function createPortals({ renderer, scene, frames, quality }) {
       const c = u0.sub(0.5);
       const d = length(c.mul(vec2(f.w / f.h, 1)));
       const ripple = sin(d.mul(48.0).sub(time.mul(4.0))).mul(0.004).mul(uNear.mul(0.7).add(uEnter.mul(2.5)));
-      // WGSL samples render targets top-down (three only flips them on the GLSL side)
+      // three keeps render targets top-down on both backends (screen-space convention);
+      // a mesh UV is bottom-up, so flip V when sampling the painting
       const su = u0.add(normalize(c.add(1e-4)).mul(ripple));
-      const img = texture(rt.texture, renderer.backend.isWebGPUBackend ? vec2(su.x, one.sub(su.y)) : su).rgb;
+      const img = texture(rt.texture, vec2(su.x, one.sub(su.y))).rgb;
       const edge = min(min(u0.x, one.sub(u0.x)).mul(f.w), min(u0.y, one.sub(u0.y)).mul(f.h));
       const glow = exp(edge.mul(-8.0)).mul(uNear.mul(0.7).add(0.22));
       const lit = img.add(color(f.st.accent).mul(glow));

@@ -290,11 +290,13 @@ img { max-width: 100%; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 720px) {
-  .brand-sub, #btnQuality .lbl, #btnList .lbl, #btnStyle .lbl { display: none; }
+  .brand-sub, #btnQuality .lbl, #btnList .lbl, #btnStyle .lbl, #btnSound .lbl { display: none; }
   #btnQuality::before { content: "HQ"; font-size: 12px; }
   #btnQuality.low::before { content: "LQ"; }
-  .chip { padding: 0 12px; min-height: 40px; }
-  .brand { padding: 8px 12px; }
+  #hud-top { left: 8px; right: 8px; gap: 6px; }
+  .hud-actions { flex-wrap: nowrap; gap: 5px; }
+  .chip { padding: 0; width: 40px; min-height: 40px; justify-content: center; }
+  .brand { padding: 9px 12px; white-space: nowrap; }
   .brand-name { font-size: 15px; }
   .hall-label { top: calc(60px + var(--safe-t)); padding: 6px 14px; gap: 8px; }
   .hall-title { font-size: 17px; }
