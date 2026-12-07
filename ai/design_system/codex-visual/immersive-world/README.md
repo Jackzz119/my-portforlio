@@ -1,6 +1,6 @@
 # 沉浸式个人空间 · 比稿（three.js + WebGPU）
 
-> 进度：阶段 2 派活（2026-12-06）· 三个比稿会话（A/B/C）+ 一个独立测试会话已开 · 在等三版 Demo 交回 · 下一步：主会话核交回 → 测试会话按第四节独立验 → 主会话出总报告给用户挑 · 台账：`%APPDATA%\Claude\side-session-notes\local_06f2bfef-1893-4de7-8290-17f3d7beb1b8\main\台账.md` · 恢复时先拉起：各会话自己的静态服务器（端口见第六节）
+> 进度：阶段 4（2026-12-06 21:15）· B 已交回（`claude/pitch-b-dream-gallery-f294eb @ b81a0ae`）、主会话核过、测试会话在验；A（`claude/pitch-a-night-shift-block-725aca`）、C（`claude/pitch-c-deep-dive-327e94`）仍在做 · 两份背景调研已交回（参考作品 / WebGPU 现状），结论进总报告 · 5 小时额度 87%，22:30 重置，主会话已约 22:37 巡查唤醒，各子会话会自己续上 · 下一步：A / C 交回 → 主会话核 → 发「开始验」；三版都验完 → 出比稿总报告（三个 Demo 作附带页面）给用户挑 · 台账：`%APPDATA%\Claude\side-session-notes\local_06f2bfef-1893-4de7-8290-17f3d7beb1b8\main\台账.md` · 恢复时先拉起：主会话无服务；子会话各自的静态服务器（端口见第六节）
 > 状态：**比稿中**（候选区）。用户定案后按 monet「比稿定案」把本主题清出设计系统：选中的晋升、落选的只留 log 进档案。
 > 关联：现行站点 [ai/PROJECT.md](../../../PROJECT.md)（Playable Systems Workshop，React + R3F/WebGL）；上一轮 Hero 比稿 [hero-scroll-cinema](../../../features/hero-scroll-cinema/README.md)。
 
@@ -129,5 +129,5 @@ immersive-world/
 | 版本 | 状态 | 一句话取舍 |
 | --- | --- | --- |
 | A 夜班街区 | 制作中 | — |
-| B 梦境回廊 | 制作中 | — |
+| B 梦境回廊 | 已交回 · 独立测试中 | 待测试结果 |
 | C 深潜 | 制作中 | — |
