@@ -93,9 +93,10 @@ export function createSnow(count) {
   col = col.add(U.plankton.mul(V.w.mul(V.w).mul(3.2)));
   const fade = exp(dist.mul(U.fogDensity).pow(2.0).negate())
     .mul(smoothstep(B * 0.5, B * 0.5 - 9.0, dist))
-    .mul(smoothstep(0.6, 2.6, dist));
+    .mul(smoothstep(0.6, 2.6, dist))
+    .mul(smoothstep(0.1, -0.4, center.y));
   const energy = size.div(size.add(streak)).mul(0.65).add(0.35);
-  const vCol = varying(col.mul(fade).mul(coverage).mul(energy).mul(mix(1.0, 1.8, big)), 'vSnowCol');
+  const vCol = varying(col.mul(fade).mul(coverage).mul(energy).mul(mix(0.85, 1.1, big)), 'vSnowCol');
   const q = uv().sub(0.5).mul(2.0);
   mat.colorNode = vCol.mul(max(float(1).sub(dot(q, q)), 0.0).pow(1.6));
 

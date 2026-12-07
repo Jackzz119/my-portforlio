@@ -434,7 +434,7 @@ export function createBiomes(scene, projects) {
   const bu = uv();
   const bEdge = pow(float(1).sub(abs(bu.x.mul(2.0).sub(1.0))), 2.4);
   const bV = smoothstep(0.0, 0.06, bu.y).mul(pow(float(1).sub(bu.y), 1.3));
-  const rise = smoothstep(0.55, 1.0, fract(bu.y.mul(5.0).sub(U.time.mul(0.28)).add(hash(instanceIndex)))).mul(0.7).add(0.3);
+  const rise = smoothstep(0.2, 1.0, fract(bu.y.mul(3.0).sub(U.time.mul(0.22)).add(hash(instanceIndex)))).mul(0.35).add(0.65);
   const bd = length(basePt.sub(cameraPosition));
   const bFade = exp(bd.mul(U.fogDensity).mul(0.42).pow(2.0).negate());
   bm.colorNode = BC.xyz.mul(bEdge).mul(bV).mul(rise).mul(BP.w).mul(bFade).mul(U.underwater).mul(0.9);

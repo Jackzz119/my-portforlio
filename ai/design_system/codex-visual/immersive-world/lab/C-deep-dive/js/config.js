@@ -46,15 +46,15 @@ export function heightAt(x, z) {
   return h;
 }
 
-export const BUOY = { x: 10, z: -8 };
+export const BUOY = { x: 15, z: -12 };
 
 // Palettes: every colour the scene reads goes through these, so the style switch is one lerp.
 export const PALETTES = {
   midnight: {
     label: 'Midnight',
-    fog: '#031322', fogDensity: 0.03, fogAbove: '#0b1628', fogDensityAbove: 0.0065,
+    fog: '#051a2d', fogDensity: 0.028, fogAbove: '#0b1628', fogDensityAbove: 0.0065,
     bgTop: '#0c3450', bgBottom: '#010509',
-    ambient: '#173d57', caustic: '#a8dcff', causticK: 0.6, shaft: '#8cc8ff', shaftK: 0.34,
+    ambient: '#173d57', caustic: '#a8dcff', causticK: 0.5, shaft: '#8cc8ff', shaftK: 0.34,
     snow: '#9fc4ef', snowK: 0.055, plankton: '#38f6e6',
     bio: 1.0, exposure: 1.0,
     skyTop: '#03060f', skyHorizon: '#18294a', moon: '#e8f0ff', moonDir: [-0.33, 0.42, -0.85],

@@ -79,7 +79,7 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   const uBoost = uniform(0);
   const ca = screenUV.sub(0.5).mul(uBoost.mul(0.007));
   const split = vec3(sceneColor.sample(screenUV.add(ca)).r, sceneColor.g, sceneColor.sample(screenUV.sub(ca)).b);
-  const glow = bloom(sceneColor, 0.95, 0.55, 0.16);
+  const glow = bloom(sceneColor, 0.9, 0.5, 0.28);
   const vig = smoothstep(1.2, 0.32, length(screenUV.sub(0.5).mul(vec2(1.25, 1.0))));
   const grain = hash(screenCoordinate.x.add(screenCoordinate.y.mul(2131.0)).add(floor(U.time.mul(48.0)).mul(7919.0)));
   pipeline.outputNode = vec4(split.add(glow.rgb).mul(mix(0.5, 1.0, vig)).add(grain.sub(0.5).mul(0.018)), 1.0);
@@ -109,7 +109,8 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   const raycaster = new THREE.Raycaster();
   const v2 = new THREE.Vector2();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
-  const buoyApproach = new THREE.Vector3(BUOY.x - 2, -0.9, BUOY.z + 6);
+  const buoyApproach = new THREE.Vector3(BUOY.x - 4, -0.1, BUOY.z + 8);
+  const buoyFace = new THREE.Vector3(BUOY.x, -1.2, BUOY.z);
   const free = biomeInfo;
   biomes.list.forEach((b, i) => { free[i].center = b.center; });
 
@@ -125,7 +126,7 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   function surface() {
     hud.closeAll();
     state.pendingOpen = null;
-    player.goTo(buoyApproach, { arrive: 2.5, sprint: true, onArrive: () => { state.pendingOpen = { slug: 'about', at: state.t + 0.6 }; } });
+    player.goTo(buoyApproach, { arrive: 2.5, sprint: true, onArrive: () => { player.face(buoyFace, 2.5); state.pendingOpen = { slug: 'about', at: state.t + 2.0 }; } });
     hud.toast('Surfacing to the lighthouse…');
   }
   function nextBiome() {

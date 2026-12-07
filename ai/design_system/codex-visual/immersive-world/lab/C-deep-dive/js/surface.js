@@ -42,13 +42,13 @@ export function createBuoy(scene) {
   // sweeping beams
   const beamM = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   beamM.fog = false;
-  const along = float(1).sub(uv().y);
-  beamM.colorNode = vec3(1.0, 0.88, 0.62).mul(pow(along, 1.6).mul(0.16)).mul(float(1.0).sub(U.underwater.mul(0.75))).mul(darkFade(positionWorld).mul(0.7).add(0.3));
+  const along = uv().y; // cone tip (uv.y = 1) sits in the lantern
+  beamM.colorNode = vec3(1.0, 0.88, 0.62).mul(pow(along, 2.2).mul(0.05)).mul(float(1.0).sub(U.underwater.mul(0.75))).mul(darkFade(positionWorld).mul(0.7).add(0.3));
   const beams = new THREE.Group();
   beams.position.y = 5.6;
   for (const s of [1, -1]) {
     const cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 44, 24, 1, true), beamM);
-    cone.rotation.z = (s * Math.PI) / 2;
+    cone.rotation.z = (-s * Math.PI) / 2;
     cone.position.x = -s * 22;
     beams.add(cone);
   }

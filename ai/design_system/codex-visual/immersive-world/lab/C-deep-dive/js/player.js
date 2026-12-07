@@ -166,7 +166,7 @@ export function createPlayer(scene, camera) {
     // world limits: floor, surface, rim current, biome hulls
     const floor = heightAt(p.position.x, p.position.z) + 1.1;
     if (p.position.y < floor) { p.position.y = floor; p.velocity.y = Math.max(0, p.velocity.y); }
-    if (p.position.y > -0.35) { p.position.y = -0.35; p.velocity.y = Math.min(0, p.velocity.y); }
+    if (p.position.y > 0.05) { p.position.y = 0.05; p.velocity.y = Math.min(0, p.velocity.y); }
     const r = Math.hypot(p.position.x, p.position.z);
     if (r > WORLD.radius) {
       const push = (r - WORLD.radius) * 2.5 * dt;
@@ -226,9 +226,10 @@ export function createPlayer(scene, camera) {
 
   p.updateCamera = (dt) => {
     forward(fwd);
-    const surfacing = p.position.y > -2.2;
+    const surfacing = p.position.y > -1.2;
     tmp.copy(p.position).addScaledVector(UP, 1.25).addScaledVector(fwd, -p.camDist);
     if (!surfacing) tmp.y = Math.min(tmp.y, -0.7);
+    else tmp.y = Math.max(tmp.y, 1.7); // surfaced: look at the world from above the waves
     const floor = heightAt(tmp.x, tmp.z) + 0.8;
     if (tmp.y < floor) tmp.y = floor;
     const stiff = rm ? 10 : 7;

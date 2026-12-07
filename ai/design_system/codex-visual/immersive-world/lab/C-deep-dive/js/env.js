@@ -43,7 +43,7 @@ export function createEnvironment(scene, { quality }) {
   const twinkle = sin(U.time.mul(h.mul(3.0).add(1.0)).add(h.mul(40.0))).mul(0.35).add(0.65);
   const star = step(0.9972, h).mul(smoothstep(0.42, 0.05, length(fract(g).sub(0.5)))).mul(smoothstep(0.0, 0.2, dir.y)).mul(twinkle).mul(starsOn);
   const sky = mix(U.fog, U.skyTop, smoothstep(0.0, 0.55, dir.y)).add(U.skyHorizon.mul(smoothstep(0.25, 0.0, abs(dir.y)).mul(0.35)));
-  const moonCol = U.moon.mul(smoothstep(0.99955, 0.99978, md).mul(5.0).add(pow(md, 90.0).mul(0.45)).add(pow(md, 9.0).mul(0.07)));
+  const moonCol = U.moon.mul(smoothstep(0.99955, 0.99978, md).mul(4.0).add(pow(md, 260.0).mul(0.3)).add(pow(md, 16.0).mul(0.035)));
   const above = sky.add(moonCol).add(vec3(0.85, 0.9, 1.0).mul(star.mul(1.4)));
   const under = mix(U.fog.mul(0.22), U.fog, smoothstep(-0.75, 0.05, dir.y)).add(U.bgTop.mul(smoothstep(0.05, 1.0, dir.y).mul(0.55)));
   scene.backgroundNode = mix(above, under, U.underwater);
@@ -74,14 +74,14 @@ export function createEnvironment(scene, { quality }) {
   const R = reflect(viewV.negate(), n);
   const skyR = mix(U.fog, U.skyTop, smoothstep(0.0, 0.6, R.y)).add(U.skyHorizon.mul(0.25));
   const rm = max(dot(R, U.moonDir), 0.0);
-  const glint = pow(rm, 1400.0).mul(90.0).add(pow(rm, 120.0).mul(1.4)).add(pow(rm, 12.0).mul(0.05));
+  const glint = pow(rm, 1800.0).mul(36.0).add(pow(rm, 180.0).mul(0.22)).add(pow(rm, 14.0).mul(0.02));
   const aboveW = mix(U.waterDeep, skyR, fres).add(U.moon.mul(glint));
   // from below: inside Snell's window you see the sky, outside it total internal reflection
   const up = viewV.negate();
   const t = refract(up, n.negate(), 1.33);
   const inside = step(0.001, dot(t, t));
   const tm = max(dot(normalize(t.add(vec3(0, 0.0001, 0))), U.moonDir), 0.0);
-  const through = mix(U.waterTint.mul(1.4), U.skyTop.add(U.skyHorizon.mul(0.6)), 0.5).add(U.moon.mul(pow(tm, 30.0).mul(2.5).add(pow(tm, 4.0).mul(0.25))));
+  const through = U.waterTint.mul(0.75).add(U.skyHorizon.mul(0.2)).add(U.moon.mul(pow(tm, 40.0).mul(1.4).add(pow(tm, 6.0).mul(0.1))));
   const rim = smoothstep(0.62, 0.66, dot(up, n)).mul(smoothstep(0.74, 0.66, dot(up, n)));
   const belowW = mix(U.fog.mul(0.5).add(U.waterTint.mul(0.15)), through, inside).add(U.moon.mul(rim.mul(0.25)));
   wmat.colorNode = mix(aboveW, belowW, U.underwater);
