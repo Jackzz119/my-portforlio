@@ -293,7 +293,9 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   // ---- input ----
   const input = createInput(canvas, {
     onAnyKey: (e) => {
-      if (state.phase !== 'intro') return false;
+      // "any key dives" only once the loader is gone and no 2D list is open: until then keys
+      // belong to the skip link and the list (Enter, arrows, Esc)
+      if (state.phase !== 'intro' || !pitch.ready || hud.anyModal()) return false;
       if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return false;
       skipIntro();
       return true;
@@ -306,13 +308,14 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
     onNext: nextBiome,
     onSurface: surface,
   });
+  input.setBlocked(true); // the sea ignores input until the loader is gone (see ready below)
   player.onDash = () => {
     audio.sfx('dash');
     for (let i = 0; i < 14; i++) bubbles.emit(player.position.x + (Math.random() - 0.5) * 0.6, player.position.y + (Math.random() - 0.5) * 0.6, player.position.z + (Math.random() - 0.5) * 0.6, -player.velocity.x * 0.15, 0.3, -player.velocity.z * 0.15, 0.04 + Math.random() * 0.06, 2);
   };
 
   hud.on('modal', (open) => {
-    input.setBlocked(open);
+    input.setBlocked(open || !pitch.ready);
     player.enabled = !open && state.phase === 'swim';
     if (open) player.cancelAutopilot();
     pitch.phase = open ? 'card' : state.phase;
@@ -486,13 +489,9 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   renderer.setAnimationLoop(frame);
   const raf = () => new Promise((r) => requestAnimationFrame(r));
   await raf(); await raf();
-  // warm the sheets once, invisibly, so the first real card/About open doesn't hitch
-  for (const el of [$('card'), $('about')]) el.style.opacity = '0.01'; // painted (opacity 0 would skip raster), still invisible under the loader
-  for (const p of projects) { hud.openCard(p.slug); await raf(); await raf(); }
-  hud.closeAll();
-  hud.openAbout(); await raf(); await raf();
-  hud.closeAll();
-  for (const el of [$('card'), $('about')]) el.style.opacity = '';
+  // warm the sheets once, invisibly, so the first real card/About open doesn't hitch — without
+  // opening them: the visitor may already be in the 2D list from the skip link
+  await hud.warmSheets(raf);
   {
     const tStart = performance.now();
     let last = tStart, smooth = 0;
@@ -506,8 +505,9 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   setTimeout(() => { $('loader').hidden = true; }, 700);
   pitch.firstFrameMs = Math.round(performance.now() - t0);
   pitch.ready = true;
+  input.setBlocked(hud.anyModal()); // a 2D list opened while loading stays open and keeps the sea paused
   if (FLAGS.skipIntro) endIntro(false);
-  else { pitch.phase = 'intro'; $('intro').hidden = false; }
+  else if (state.phase === 'intro') { pitch.phase = hud.anyModal() ? 'card' : 'intro'; $('intro').hidden = false; } // "Find it in the sea" while loading already dove
 
   // automation helpers beyond the required open/close
   pitch.goto = (slug) => (slug === 'about' ? surface() : travelTo(slug));

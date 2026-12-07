@@ -110,6 +110,8 @@ button { font: inherit; color: inherit; }
 /* sheets: project card + about */
 .sheet { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 22px; background: radial-gradient(ellipse at center, rgba(2, 12, 22, .55), rgba(1, 6, 12, .86)); -webkit- animation: fadein .3s ease-out; }
 @keyframes fadein { from { opacity: 0; } }
+/* hud.warmSheets: painted once under the loader (opacity 0 would skip raster), never seen, focused or clicked */
+.sheet.warming { display: grid !important; opacity: .01; pointer-events: none; }
 .sheet-inner { position: relative; width: min(940px, 100%); max-height: calc(100vh - 44px); overflow: auto; display: grid; grid-template-columns: 1.05fr 1fr; background: linear-gradient(160deg, rgba(8, 26, 42, .94), rgba(3, 12, 22, .96)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 18px; box-shadow: 0 0 60px color-mix(in srgb, var(--accent) 22%, transparent), 0 30px 80px rgba(0, 0, 0, .55); animation: sheetin .38s cubic-bezier(.2, .8, .2, 1); }
 @keyframes sheetin { from { opacity: 0; transform: translateY(18px) scale(.98); } }
 .sheet-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: rgba(2, 10, 18, .7); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }

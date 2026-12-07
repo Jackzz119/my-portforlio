@@ -20,8 +20,14 @@ function badges(p) {
 export function createHud({ profile, projects, skills, biomes }) {
   const hud = {};
   const handlers = {};
-  hud.on = (name, fn) => { handlers[name] = fn; };
-  const fire = (name, ...a) => handlers[name]?.(...a);
+  // the 2D list works while the sea is still loading: whatever it fires before the sea listens
+  // (latest per event) is delivered the moment the sea subscribes
+  const early = {};
+  hud.on = (name, fn) => {
+    handlers[name] = fn;
+    if (early[name]) { const a = early[name]; delete early[name]; fn(...a); }
+  };
+  const fire = (name, ...a) => (handlers[name] ? handlers[name](...a) : void (early[name] = a));
   let lastFocus = null;
 
   // ---------------- 2D list (works with or without 3D) ----------------
@@ -93,12 +99,11 @@ export function createHud({ profile, projects, skills, biomes }) {
   // ---------------- project card ----------------
   const card = $('card');
   let cardIx = -1;
-  hud.openCard = (slug) => {
-    const i = projects.findIndex((p) => p.slug === slug);
-    if (i < 0) return false;
+  // fills the card with project i; no open, focus or events (the warm-up uses it too)
+  const renderCard = (i) => {
     cardIx = i;
     const p = projects[i];
-    const b = biomes.find((x) => x.slug === slug);
+    const b = biomes.find((x) => x.slug === p.slug);
     card.style.setProperty('--accent', p.accent);
     card.style.setProperty('--accent2', p.accent2);
     card.innerHTML = `
@@ -124,13 +129,19 @@ export function createHud({ profile, projects, skills, biomes }) {
           </div>
         </div>
       </div>`;
-    if (card.hidden) lastFocus = document.activeElement;
-    card.hidden = false;
-    document.body.classList.add('modal-open');
     $('cardClose').addEventListener('click', () => hud.closeCard());
     $('cardBack').addEventListener('click', () => hud.closeCard());
     $('cardPrev').addEventListener('click', () => hud.openCard(projects[(cardIx + projects.length - 1) % projects.length].slug));
     $('cardNext').addEventListener('click', () => { const n = projects[(cardIx + 1) % projects.length]; hud.closeCard(); fire('find', n.slug); });
+    return p;
+  };
+  hud.openCard = (slug) => {
+    const i = projects.findIndex((p) => p.slug === slug);
+    if (i < 0) return false;
+    const p = renderCard(i);
+    if (card.hidden) lastFocus = document.activeElement;
+    card.hidden = false;
+    document.body.classList.add('modal-open');
     requestAnimationFrame(() => $('cardClose')?.focus());
     fire('modal', true);
     fire('opened', p.slug);
@@ -194,6 +205,21 @@ export function createHud({ profile, projects, skills, biomes }) {
   about.addEventListener('click', (e) => { if (e.target === about) hud.closeAbout(); });
   hud.anyModal = () => !card.hidden || !about.hidden || !list.hidden;
   hud.closeAll = () => hud.closeCard() | hud.closeAbout() | (!list.hidden && !hud.fallback ? (hud.closeList(), 1) : 0);
+
+  // Paint every card and the logbook once, invisibly, under the loader, so the first real open
+  // doesn't hitch the 3D frame. Not an open: `hidden` stays set (closeAll / anyModal ignore them),
+  // nothing takes focus, no modal event fires and the 2D list is left alone — a visitor may
+  // already be reading it.
+  hud.warmSheets = async (nextFrame) => {
+    for (const el of [card, about]) el.inert = true;
+    card.classList.add('warming');
+    for (let i = 0; i < projects.length; i++) { renderCard(i); await nextFrame(); await nextFrame(); }
+    card.classList.remove('warming');
+    about.classList.add('warming');
+    await nextFrame(); await nextFrame();
+    about.classList.remove('warming');
+    for (const el of [card, about]) el.inert = false;
+  };
 
   // ---------------- compass ----------------
   const track = $('compassTrack');
