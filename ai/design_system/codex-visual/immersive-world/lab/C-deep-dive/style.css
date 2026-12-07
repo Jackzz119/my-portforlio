@@ -193,7 +193,7 @@ button { font: inherit; color: inherit; }
   .cmark { width: 58px; margin-left: -29px; }
   .clabel { font-size: 9.5px; }
 }
-body.modal-open .prompt, body.modal-open .hint { display: none; }
+body.modal-open .prompt, body.modal-open .hint, body.has-prompt .hint { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

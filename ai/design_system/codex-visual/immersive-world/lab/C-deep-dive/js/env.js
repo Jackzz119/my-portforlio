@@ -74,7 +74,7 @@ export function createEnvironment(scene, { quality }) {
   const R = reflect(viewV.negate(), n);
   const skyR = mix(U.fog, U.skyTop, smoothstep(0.0, 0.6, R.y)).add(U.skyHorizon.mul(0.25));
   const rm = max(dot(R, U.moonDir), 0.0);
-  const glint = pow(rm, 1800.0).mul(36.0).add(pow(rm, 180.0).mul(0.22)).add(pow(rm, 14.0).mul(0.02));
+  const glint = pow(rm, 1800.0).mul(24.0).add(pow(rm, 180.0).mul(0.18)).add(pow(rm, 14.0).mul(0.02));
   const aboveW = mix(U.waterDeep, skyR, fres).add(U.moon.mul(glint));
   // from below: inside Snell's window you see the sky, outside it total internal reflection
   const up = viewV.negate();

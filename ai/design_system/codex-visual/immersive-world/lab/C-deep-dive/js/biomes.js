@@ -261,8 +261,6 @@ function gammaSample(rnd, k, theta) {
 }
 function buildOrbital(b, wake, rnd) {
   const g = new THREE.Group();
-  const spin = new THREE.Group();
-  g.add(spin);
   const a1 = b.project.accent, a2 = b.project.accent2;
   // hydrogen 3d_z2: radial r^6 e^(-2r/3) is Gamma(7, 1.5); angular (3cos^2 - 1)^2 by rejection
   const NP = 36000;
@@ -316,7 +314,7 @@ function buildOrbital(b, wake, rnd) {
     g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.045, 4), tmat));
   }
   g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 2), glowMaterial('#ffb0a0', wake, { base: 1.5, gain: 5.0 })));
-  return { group: g, top: 6, radius: 8, update: (t) => { spin.rotation.y = t * 0.12; g.position.y = g.userData.baseY + Math.sin(t * 0.4) * 0.8; } };
+  return { group: g, top: 6, radius: 8, update: (t) => { g.position.y = g.userData.baseY + Math.sin(t * 0.4) * 0.8; } };
 }
 
 // ---------------------------------------------------------------- Double Shot Lab (hydrothermal vents)
@@ -386,8 +384,8 @@ const BUILDERS = {
   'double-shot-lab': buildLab,
 };
 
-export const WAKE_R = 26; // metres: inside this a biome wakes and its school starts spelling
-export const OPEN_R = 32; // inside this (and awake) the card can be opened
+export const WAKE_R = 34; // metres: inside this a biome wakes and its school starts spelling
+export const OPEN_R = 40; // inside this (and awake) the card can be opened
 
 export function createBiomes(scene, projects) {
   const rnd = mulberry(2026);

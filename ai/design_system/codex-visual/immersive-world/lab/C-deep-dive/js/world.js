@@ -117,7 +117,7 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   const raycaster = new THREE.Raycaster();
   const v2 = new THREE.Vector2();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
-  const buoyApproach = new THREE.Vector3(BUOY.x - 4, -0.1, BUOY.z + 8);
+  const buoyApproach = new THREE.Vector3(BUOY.x - 4, 0.05, BUOY.z + 8);
   const buoyFace = new THREE.Vector3(BUOY.x, -1.2, BUOY.z);
   const free = biomeInfo;
   biomes.list.forEach((b, i) => { free[i].center = b.center; });
@@ -126,7 +126,7 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   // distance from the title that keeps ~19 m of width in view at the current aspect ratio
   function viewDistance(width = 19) {
     const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(60) / 2) * camera.aspect);
-    return THREE.MathUtils.clamp(width / 2 / Math.tan(hfov / 2) - player.camDist, 16, 34);
+    return THREE.MathUtils.clamp(width / 2 / Math.tan(hfov / 2) - player.camDist, 16, 30); // stays inside WAKE_R (34)
   }
   function travelTo(slug) {
     const b = biomes.list.find((x) => x.slug === slug);
@@ -140,7 +140,7 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   function surface() {
     hud.closeAll();
     state.pendingOpen = null;
-    player.goTo(buoyApproach, { arrive: 2.5, sprint: true, onArrive: () => { player.face(buoyFace, 2.5); state.pendingOpen = { slug: 'about', at: state.t + 2.0 }; } });
+    player.goTo(buoyApproach, { arrive: 1.6, sprint: true, onArrive: () => { player.face(buoyFace, 2.5); state.pendingOpen = { slug: 'about', at: state.t + 2.0 }; } });
     hud.toast('Surfacing to the lighthouse…');
   }
   function nextBiome() {
@@ -522,6 +522,7 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   };
   pitch.state = () => ({
     phase: state.phase, found: state.found, player: player.position.toArray().map((v) => +v.toFixed(2)),
+    camera: camera.position.toArray().map((v) => +v.toFixed(2)), underwater: +U.underwater.value.toFixed(2),
     awake: biomes.list.filter((b) => b.awake).map((b) => b.slug), audio: audio.state, music: audio.levels, fps,
   });
   return { renderer, scene, camera };

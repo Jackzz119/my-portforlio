@@ -226,7 +226,7 @@ export function createPlayer(scene, camera) {
 
   p.updateCamera = (dt) => {
     forward(fwd);
-    const surfacing = p.position.y > -1.2;
+    const surfacing = p.position.y > -1.6;
     tmp.copy(p.position).addScaledVector(UP, 1.25).addScaledVector(fwd, -p.camDist);
     if (!surfacing) tmp.y = Math.min(tmp.y, -0.7);
     else tmp.y = Math.max(tmp.y, 1.7); // surfaced: look at the world from above the waves
@@ -234,7 +234,8 @@ export function createPlayer(scene, camera) {
     if (tmp.y < floor) tmp.y = floor;
     const stiff = rm ? 10 : 7;
     camPos.lerp(tmp, 1 - Math.exp(-dt * stiff));
-    if (Math.abs(camPos.y) < 0.3) camPos.y = camPos.y >= 0 ? 0.3 : -0.3;
+    // never park the lens inside the water plane: jump to whichever side the rig is heading for
+    if (Math.abs(camPos.y) < 0.3) camPos.y = tmp.y >= 0 ? 0.3 : -0.3;
     const prev = tmp2.copy(camera.position);
     camera.position.copy(camPos);
     look.copy(p.position).addScaledVector(fwd, 2.5).addScaledVector(UP, 0.6);

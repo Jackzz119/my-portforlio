@@ -76,7 +76,7 @@ export function createSnow(count) {
   const baseSize = mix(0.024, 0.05, big);
   const size = max(baseSize, dist.mul(U.pixelAngle).mul(1.35));
   const coverage = baseSize.div(size).pow(2.0);
-  const streak = min(vlen.mul(0.026), 1.2);
+  const streak = min(vlen.mul(0.022), 0.9);
 
   const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   mat.fog = false;

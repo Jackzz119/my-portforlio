@@ -255,6 +255,7 @@ export function createHud({ profile, projects, skills, biomes }) {
     if (key === promptKey) return;
     promptKey = key;
     prompt.hidden = !key;
+    document.body.classList.toggle('has-prompt', !!key);
     if (key) promptBtn.textContent = (IS_TOUCH ? 'Tap · ' : 'E · ') + text;
   };
   const toast = $('toast');
