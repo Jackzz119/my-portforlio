@@ -249,14 +249,20 @@ async function boot() {
     if (state === 'free') ui.nameCard('docked');
   });
 
+  // screens take turns to "wink" (a slow chase around the block) so visitors learn they are clickable
+  const winkable = world.clickables.filter((c) => c.userData.hover);
   function hoverWeights(dt) {
     const k = Math.min(1, dt * 8);
-    for (const c of world.clickables) {
+    const tt = performance.now() / 1000;
+    winkable.forEach((c, i) => {
       const hu = c.userData.hover;
-      if (!hu) continue;
-      const on = c === hovered || (armed && armed.mesh === c.userData.object) ? 1 : 0;
+      let on = c === hovered || (armed && armed.mesh === c.userData.object) ? 1 : 0;
+      if (!on && state === 'free' && !reduced) {
+        const phase = (tt * 0.55 - i * 0.9) % (winkable.length * 0.9 + 2.5);
+        on = phase > 0 && phase < 0.9 ? Math.sin((phase / 0.9) * Math.PI) * 0.55 : 0;
+      }
       hu.value += (on - hu.value) * k;
-    }
+    });
     if (bb.hover) {
       const on = (hovered && hovered.userData.info.kind === 'billboard') || (armed && armed.id === 'billboard') ? 1 : 0;
       bb.hover.value += (on - bb.hover.value) * k;

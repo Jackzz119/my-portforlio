@@ -351,7 +351,8 @@ export function billboardMaterial({ mapA, mapB, overlayA, overlayB, mix: mixU, a
   const led = smoothstep(0.0, 0.18, px.x).mul(smoothstep(1.0, 0.82, px.x)).mul(0.25).add(0.75);
   const scan = sin(st.y.mul(180.0 * Math.PI)).mul(0.08).add(0.92);
   const rgbSplit = glitchAmt.mul(0.6);
-  const noise = hash21(floor(st.mul(vec2(320.0, 180.0))).add(time.mul(9.0))).mul(glitchAmt).mul(0.6);
+  const glitchBand = step(0.62, hash21(vec2(band, floor(time.mul(18.0)))));
+  const noise = hash21(floor(st.mul(vec2(320.0, 180.0))).add(time.mul(9.0))).mul(glitchAmt).mul(glitchBand).mul(0.28);
   const power = group.mul(float(1.45).add(hover.mul(0.7)));
   const out = pic.add(sweep).add(noise).mul(led).mul(scan).mul(power);
   m.colorNode = vec4(out.add(accent.mul(rgbSplit.mul(0.3))), 1.0);
