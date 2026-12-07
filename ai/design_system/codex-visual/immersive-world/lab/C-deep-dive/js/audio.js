@@ -139,6 +139,7 @@ export function createAudio() {
   return {
     get enabled() { return started && !muted; },
     get state() { return ctx ? ctx.state : 'none'; },
+    get levels() { return Array.from(levels, (v) => Math.round(v * 100) / 100); },
     async toggle() {
       if (!ctx) build();
       started = true;

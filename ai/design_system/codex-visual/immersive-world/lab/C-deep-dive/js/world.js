@@ -89,7 +89,15 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   snow.init(renderer);
   player.snapCamera();
   if (!FLAGS.skipIntro) camera.position.set(2, 3.4, 30);
-  try { await Promise.race([renderer.compileAsync(scene, camera), sleep(6000)]); } catch (e) { console.warn('[deep-dive] precompile skipped', e); }
+  // compile every pipeline now, including biomes outside the opening view (otherwise the first
+  // turn toward them stalls while WebGPU builds their pipelines)
+  const culled = [];
+  scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+  // compile against the pass's own target (RGBA16F, MSAA) — pipelines built for the canvas format would be rebuilt later
+  renderer.setRenderTarget(scenePass.renderTarget);
+  try { await Promise.race([renderer.compileAsync(scene, camera), sleep(8000)]); } catch (e) { console.warn('[deep-dive] precompile skipped', e); }
+  renderer.setRenderTarget(null);
+  for (const o of culled) o.frustumCulled = true;
 
   const stats = {
     boids: fish.count,
@@ -115,9 +123,15 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   biomes.list.forEach((b, i) => { free[i].center = b.center; });
 
   // ---- actions ----
+  // distance from the title that keeps ~19 m of width in view at the current aspect ratio
+  function viewDistance(width = 19) {
+    const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(60) / 2) * camera.aspect);
+    return THREE.MathUtils.clamp(width / 2 / Math.tan(hfov / 2) - player.camDist, 16, 34);
+  }
   function travelTo(slug) {
     const b = biomes.list.find((x) => x.slug === slug);
     if (!b) return;
+    b.approach.copy(b.textAnchor).addScaledVector(b.hubDir, viewDistance()).add(tmp2.set(0, -1.2, 0));
     hud.closeAll();
     state.pendingOpen = null;
     player.goTo(b.approach, { arrive: 4, onArrive: () => { player.face(b.textAnchor, 3.5); state.pendingOpen = { slug, at: state.t + 3.8 }; } });
@@ -206,6 +220,11 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
     const f = player.forward(new THREE.Vector3());
     endCam.copy(player.position).add(new THREE.Vector3(0, 1.25, 0)).addScaledVector(f, -player.camDist);
     endLook.copy(player.position).addScaledVector(f, 2.5).add(new THREE.Vector3(0, 0.6, 0));
+  }
+  {
+    const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(60) / 2) * camera.aspect);
+    const fit = Math.max(1, 8.2 / Math.tan(hfov / 2) / 20);
+    for (const w of W.slice(0, 2)) { w[1][2] = -4 + (w[1][2] + 4) * fit; w[1][1] *= Math.min(fit, 1.4); }
   }
   const camCurve = new THREE.CatmullRomCurve3(W.map((w) => (w[1] ? new THREE.Vector3(...w[1]) : endCam)));
   const lookCurve = new THREE.CatmullRomCurve3(W.map((w) => (w[2] ? new THREE.Vector3(...w[2]) : endLook)));
@@ -341,7 +360,9 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   for (const b of biomes.list) for (const c of b.collide) colliders.push({ b, c, center: new THREE.Vector3(), r: c.r });
   player.colliders = colliders;
 
+  const prof = new URLSearchParams(location.search).get('debug') === '2' ? (pitch._frames = []) : null;
   function frame() {
+    const fs = prof ? performance.now() : 0;
     timer.update();
     const dt = Math.min(timer.getDelta(), 1 / 20);
     state.t += dt;
@@ -434,9 +455,11 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
     bubbles.update(dt, t);
     env.update(camera);
 
+    const f1 = prof ? performance.now() : 0;
     // GPU simulation
     snow.update(renderer);
     fish.update(renderer);
+    const f2 = prof ? performance.now() : 0;
 
     // HUD + sound
     if (state.phase === 'swim') {
@@ -445,7 +468,9 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
     }
     audio.update(dists, wakes, pans, U.underwater.value);
 
+    const f3 = prof ? performance.now() : 0;
     pipeline.render();
+    if (prof) { const e = performance.now(); prof.push([+(fs / 1000).toFixed(2), +(f1 - fs).toFixed(1), +(f2 - f1).toFixed(1), +(f3 - f2).toFixed(1), +(e - f3).toFixed(1)]); if (prof.length > 4000) prof.shift(); }
 
     fpsFrames++; fpsT += dt;
     if (fpsT >= 1) {
@@ -455,12 +480,34 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
     }
   }
 
-  // first frame, then reveal
+  // first frame, then reveal — but only once frames are smooth: on Windows/D3D12 the GPU
+  // process finishes compiling the big kernels a few hundred ms after the first frame, and
+  // those stalls should happen behind the loader, not in front of the visitor.
   renderer.setAnimationLoop(frame);
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const raf = () => new Promise((r) => requestAnimationFrame(r));
+  await raf(); await raf();
+  // warm the sheets once, invisibly, so the first real card/About open doesn't hitch
+  for (const el of [$('card'), $('about')]) el.style.opacity = '0.01'; // painted (opacity 0 would skip raster), still invisible under the loader
+  for (const p of projects) { hud.openCard(p.slug); await raf(); await raf(); }
+  hud.closeAll();
+  hud.openAbout(); await raf(); await raf();
+  hud.closeAll();
+  for (const el of [$('card'), $('about')]) el.style.opacity = '';
+  {
+    const tStart = performance.now();
+    let last = tStart, smooth = 0;
+    while (smooth < 12 && performance.now() - tStart < 2600) {
+      const t = await raf();
+      smooth = t - last < 34 ? smooth + 1 : 0;
+      last = t;
+    }
+  }
   $('loader').classList.add('done');
   setTimeout(() => { $('loader').hidden = true; }, 700);
   pitch.firstFrameMs = Math.round(performance.now() - t0);
+  // decode card images while the visitor is still on the surface, so opening a card never hitches
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+  idle(() => [profile.avatar, ...projects.map((p) => p.image)].forEach((src) => { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); }));
   pitch.ready = true;
   if (FLAGS.skipIntro) endIntro(false);
   else { pitch.phase = 'intro'; $('intro').hidden = false; }
@@ -468,9 +515,14 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   // automation helpers beyond the required open/close
   pitch.goto = (slug) => (slug === 'about' ? surface() : travelTo(slug));
   pitch.skipIntro = skipIntro;
+  pitch.project = (slug) => {
+    const b = biomes.list.find((x) => x.slug === slug);
+    const v = (b ? (b.formation > 0.3 ? b.textAnchor : b.center) : tmp2.set(BUOY.x, 2.5, BUOY.z)).clone().project(camera);
+    return { x: Math.round((v.x * 0.5 + 0.5) * innerWidth), y: Math.round((-v.y * 0.5 + 0.5) * innerHeight), visible: v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 };
+  };
   pitch.state = () => ({
     phase: state.phase, found: state.found, player: player.position.toArray().map((v) => +v.toFixed(2)),
-    awake: biomes.list.filter((b) => b.awake).map((b) => b.slug), audio: audio.state, fps,
+    awake: biomes.list.filter((b) => b.awake).map((b) => b.slug), audio: audio.state, music: audio.levels, fps,
   });
   return { renderer, scene, camera };
 }
