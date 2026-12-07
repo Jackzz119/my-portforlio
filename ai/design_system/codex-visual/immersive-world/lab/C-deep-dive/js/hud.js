@@ -287,7 +287,7 @@ export function createHud({ profile, projects, skills, biomes }) {
       const el = $(id);
       if (!el) continue;
       el.setAttribute('aria-pressed', String(on));
-      el.textContent = on ? 'Sound on' : 'Sound off';
+      el.textContent = id === 'introSound' ? (on ? 'Sound on ♪' : 'Turn sound on ♪') : (on ? 'Sound: On' : 'Sound: Off');
     }
   };
   hud.setStyleLabel = (label) => { $('btnStyle').textContent = label; };
