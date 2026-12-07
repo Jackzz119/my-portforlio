@@ -342,7 +342,7 @@ body.is-live #dock { opacity: 1; transform: translateX(-50%); pointer-events: au
   color: var(--paper-dim);
 }
 .dock__label.is-armed .dock__where { color: var(--paper); }
-.dock__label.is-armed .dock__where::after { content: " · tap to tune in"; color: var(--accent); }
+.dock__label.is-armed .dock__where::after { content: " · press to tune in"; color: var(--accent); }
 
 #hint {
   position: fixed;
@@ -875,12 +875,13 @@ a.tv__link:hover { border-color: var(--accent); color: #fff; }
 /* ---------- narrow screens ---------- */
 
 @media (max-width: 760px) {
-  .hud__brand { max-width: 52vw; }
+  .hud__brand { max-width: 44vw; }
   .hud__wx, .hud__backend { display: none; }
   .chip { min-height: 40px; min-width: 40px; padding: 0 10px; justify-content: center; }
   .chip__text { display: none; }
-  .hud__controls { gap: 6px; max-width: 46vw; }
-  #nameCard { bottom: calc(92px + env(safe-area-inset-bottom)); right: var(--gutter); }
+  .hud__controls { gap: 5px; max-width: 54vw; flex-wrap: nowrap; }
+  #nameCard { top: calc(var(--gutter) + 58px + env(safe-area-inset-top)); bottom: auto; right: var(--gutter); }
+  .nameCard__name { font-size: clamp(34px, 11vw, 48px); }
   .nameCard__tag { font-size: 14px; }
   .tv__frame { border-radius: 12px; }
   .tv__body { grid-template-columns: 1fr; gap: 16px; padding: 16px 16px 12px; }

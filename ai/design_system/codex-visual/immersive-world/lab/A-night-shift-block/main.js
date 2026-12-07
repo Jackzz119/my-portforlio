@@ -230,14 +230,19 @@ async function boot() {
     }
     return info;
   }
+  let labelQuietUntil = 0;
   function setHover(proxy) {
     if (proxy === hovered) return;
     hovered = proxy;
     stage.classList.toggle('is-hot', !!proxy);
-    if (proxy) {
+    if (proxy && performance.now() > labelQuietUntil) {
       sound.sfx('hover');
       ui.showLabel(infoFor(proxy));
     } else ui.showLabel(null);
+  }
+  function quietLabel(ms) {
+    labelQuietUntil = performance.now() + ms;
+    ui.showLabel(null);
   }
   controls.on('hover', (p) => { pointer = p; });
   controls.on('interact', () => {
@@ -409,6 +414,7 @@ async function boot() {
       case 'monster': {
         const m = proxy.userData.object;
         m.userData.react = 1;
+        quietLabel(2600);
         sound.sfx('monster');
         const s = project(m, 1.0);
         ui.bubble(monsterLines[lineIx++ % monsterLines.length], s.x, s.y);
@@ -416,6 +422,7 @@ async function boot() {
         return null;
       }
       case 'cat': {
+        quietLabel(2600);
         sound.sfx('meow');
         const s = project(proxy.userData.object, 0.5);
         ui.bubble('=^.^=  The night manager is asleep.', s.x, s.y);
@@ -423,6 +430,7 @@ async function boot() {
         return null;
       }
       case 'jingle': {
+        quietLabel(2600);
         sound.sfx('coin');
         const s = project(proxy.userData.object, 0.5);
         ui.bubble('HIGH SCORE · CZ · 999 999. Insert coin to continue.', s.x, s.y);

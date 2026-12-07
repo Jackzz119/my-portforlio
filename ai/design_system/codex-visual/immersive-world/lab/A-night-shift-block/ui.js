@@ -248,7 +248,6 @@ export function createUI({ content, reducedMotion }) {
       setTimeout(() => card.classList.remove('is-opening'), 700);
     }
     openDialog(card, 'card');
-    $('cardClose').setAttribute('data-autofocus', '');
   };
   ui.zapProject = (p) => {
     if (!reducedMotion) {

@@ -225,6 +225,10 @@ export function focusPose(hs, camera) {
 // Pose for "visiting" a stop from the dock: the screen in context, still part of the street.
 export function visitPose(hs, camera) {
   const f = focusPose(hs, camera);
+  if (hs.visit) {
+    // screens behind glass: a low, closer angle so the line of sight passes through the window
+    return { target: hs.target.clone(), az: hs.visit.az ?? f.az, el: hs.visit.el, dist: hs.visit.dist };
+  }
   const dist = THREE.MathUtils.clamp(f.dist * 3.4, 9, 24);
   const el = hs.id === 'billboard' ? 0.22 : hs.id === 'vending' ? 0.3 : 0.34;
   const target = hs.target.clone();

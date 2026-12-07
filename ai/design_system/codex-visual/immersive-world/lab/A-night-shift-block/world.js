@@ -340,6 +340,7 @@ export async function buildWorld({ scene, content, quality }) {
   const cafeTV = makeScreen(world, {
     id: 'cafe-tv', slug: 'double-shot-lab', tex: imgTex['double-shot-lab'], w: 1.25, h: 0.7, group: on.cafe,
     pos: new THREE.Vector3(2.6, 2.32, -0.35), ry: 45 * D2R, frame: mat.black, where: 'Double Shot Lab café · menu screen',
+    visit: { az: 45 * D2R, el: 0.12, dist: 8.5 },
   });
   B.add('metalDark', mat.metalDark, cylGeo(0.012, 0.012, 0.6, 2.4, 2.72, -0.55, 4), null, false);
   B.add('metalDark', mat.metalDark, cylGeo(0.012, 0.012, 0.6, 2.8, 2.72, -0.15, 4), null, false);
@@ -399,6 +400,7 @@ export async function buildWorld({ scene, content, quality }) {
       makeScreen(world, {
         id: `studio-${mo.slug}`, slug: mo.slug, tex: imgTex[mo.slug], w: 0.96, h: 0.54, group: on.studio,
         pos: new THREE.Vector3(p.x, up0 + 1.42, p.z), ry, frame: mat.black, where: mo.where, curvature: 0.04, scan: 300,
+        visit: { az: (45 + mo.yaw * 0.35) * D2R, el: 0.07, dist: 9.5 },
       });
     } else {
       // centre monitor: a code editor (decor)
@@ -553,6 +555,7 @@ export async function buildWorld({ scene, content, quality }) {
   makeScreen(world, {
     id: 'shop-tv', slug: 'night-shift-monsters', tex: imgTex['night-shift-monsters'], w: 0.86, h: 0.66, group: on.shop,
     pos: new THREE.Vector3(-5.35, 2.37, 1.715), ry: 0, frame: null, where: 'Night Shift shop · TV', curvature: 0.24,
+    visit: { az: 0.1, el: 0.13, dist: 8.5 },
   });
 
   // ================================================================= B3 · narrow building (shutter, ghost sign side)
@@ -637,6 +640,7 @@ export async function buildWorld({ scene, content, quality }) {
       makeScreen(world, {
         id: `arcade-${cb.slug}`, slug: cb.slug, tex: imgTex[cb.slug], w: cb.portrait ? 0.5 : 0.66, h: cb.portrait ? 0.66 : 0.5, group: on.arcade,
         pos: screenPos, ry: Math.PI / 2, rx: -14 * D2R, frame: null, where: `Arcade · cabinet ${i + 1}`, curvature: 0.26, scan: 200,
+        visit: { az: Math.PI / 2, el: 0.12, dist: 7.5 },
       });
     } else {
       const att = attractScreen(on.arcade);
@@ -1035,7 +1039,7 @@ export async function buildWorld({ scene, content, quality }) {
       id: o.id, kind: 'project', slug: o.slug, title: p.title, meta: `${p.category} · ${p.year}`, ch: `CH ${String(projects.indexOf(p) + 1).padStart(2, '0')}`, where: o.where,
       accent: p.accent,
     };
-    const hs = { ...info, target: o.pos.clone(), normal, size: [o.w, o.h], mesh: screen, hoverU: hover, tuneU: tune };
+    const hs = { ...info, target: o.pos.clone(), normal, size: [o.w, o.h], mesh: screen, hoverU: hover, tuneU: tune, visit: o.visit || null };
     w.hotspots.push(hs);
     addClickable(w, screen, info, [o.w * 1.25, o.h * 1.3, 0.25], null, hover, tune);
     return hs;
