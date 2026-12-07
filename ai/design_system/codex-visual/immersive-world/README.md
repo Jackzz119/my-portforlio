@@ -113,6 +113,8 @@
 ```
 immersive-world/
 ├── README.md                  # 本文件：比稿主题入口
+├── RESEARCH-references.md     # 调研：两个参考 + 8 个标杆作品拆解（47 条来源）
+├── RESEARCH-webgpu.md         # 调研：WebGPU 浏览器支持、three.js r187 成熟度与 WebGL2 回退、上线清单（38 条来源）
 ├── img/                       # 各版截图（A-* / B-* / C-*）
 └── lab/
     ├── shared/                # 三版共用、只读：content.js + assets/
