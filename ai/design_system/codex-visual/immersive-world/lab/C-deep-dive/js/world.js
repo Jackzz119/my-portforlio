@@ -505,9 +505,6 @@ export async function startWorld({ hud, pitch, profile, projects, biomeInfo }) {
   $('loader').classList.add('done');
   setTimeout(() => { $('loader').hidden = true; }, 700);
   pitch.firstFrameMs = Math.round(performance.now() - t0);
-  // decode card images while the visitor is still on the surface, so opening a card never hitches
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
-  idle(() => [profile.avatar, ...projects.map((p) => p.image)].forEach((src) => { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); }));
   pitch.ready = true;
   if (FLAGS.skipIntro) endIntro(false);
   else { pitch.phase = 'intro'; $('intro').hidden = false; }
