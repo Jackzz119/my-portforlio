@@ -1,0 +1,665 @@
+<title>{title}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one reading column beside a sticky contents rail; on phones the contents fold into a block under the
+   summary. Code and diffs wrap in place; only tables scroll, each inside its own box.
+   Palette: graphite neutrals leaning blue, one ink-blue accent for numbers, links and the current place; green and
+   red belong to diffs, and the P1-P3 chips keep their own hues. Page content only: the host adds the document. */
+:root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --code: #eceef2;
+    --ink: #1b1e25;
+    --muted: #596070;
+    --rule: #d8dce3;
+    --accent: #2a55b8;
+    --add-bg: #e2f1e6;
+    --add-ink: #1c5a2f;
+    --del-bg: #fae5e2;
+    --del-ink: #8f2a21;
+    --hunk: #5f4fae;
+    --p1: #b42318;
+    --p2: #975a00;
+    --p3: #4a5c77;
+    --font-body: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+    /* the folds' chevron, drawn in the accent through a mask */
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #111318;
+        --surface: #181b21;
+        --code: #1e2229;
+        --ink: #e4e6ea;
+        --muted: #9aa2b0;
+        --rule: #2c313a;
+        --accent: #93b1f7;
+        --add-bg: #13281a;
+        --add-ink: #a2d9b0;
+        --del-bg: #321a18;
+        --del-ink: #f3a99f;
+        --hunk: #b5a8f0;
+        --p1: #f28b80;
+        --p2: #e7b35e;
+        --p3: #a3b4cf;
+        color-scheme: dark;
+    }
+}
+:root[data-theme="dark"] {
+    --bg: #111318;
+    --surface: #181b21;
+    --code: #1e2229;
+    --ink: #e4e6ea;
+    --muted: #9aa2b0;
+    --rule: #2c313a;
+    --accent: #93b1f7;
+    --add-bg: #13281a;
+    --add-ink: #a2d9b0;
+    --del-bg: #321a18;
+    --del-ink: #f3a99f;
+    --hunk: #b5a8f0;
+    --p1: #f28b80;
+    --p2: #e7b35e;
+    --p3: #a3b4cf;
+    color-scheme: dark;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.8 var(--font-body); }
+::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+[id] { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+
+.page { max-width: 70rem; margin: 0 auto; padding-inline: 16px; padding-block: 24px 128px; }
+@media (min-width: 640px) { .page { padding-inline: 28px; } }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+.rail { display: none; }
+@media (min-width: 1000px) {
+    .layout { grid-template-columns: 14rem minmax(0, 1fr); gap: 3.5rem; }
+    .rail { display: block; }
+    details.toc-mobile { display: none; }
+    /* folded, the rail keeps only its button and the text column stands in the middle of the page */
+    .layout[data-toc="folded"] { grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem; }
+    .layout[data-toc="folded"] main { width: 100%; margin-inline: auto; }
+    .layout[data-toc="folded"] .rail .toc > ol,
+    .layout[data-toc="folded"] .toc-title > span { display: none; }
+}
+.rail nav {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 20px);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    /* room at the sides for focus rings, which a scrolling box clips; the margin keeps the contents in place */
+    margin-inline: -4px;
+    padding: 0 4px 8px;
+}
+main { min-width: 0; max-width: 46rem; overflow-wrap: break-word; }
+
+/* Masthead */
+.masthead { padding-block: 8px 22px; border-bottom: 1px solid var(--rule); }
+.eyebrow {
+    margin: 0;
+    font: 600 0.75rem/1.4 var(--font-mono);
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+h1 {
+    margin: 0.3em 0 0.35em;
+    font: 700 clamp(1.75rem, 5.5vw, 2.5rem)/1.25 var(--font-body);
+    text-wrap: balance;
+}
+.meta { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.meta:has(code:empty) { display: none; }
+
+/* Text */
+h2 {
+    margin: 3rem 0 1rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--rule);
+    font: 700 clamp(1.35rem, 3.8vw, 1.625rem)/1.4 var(--font-body);
+    text-wrap: balance;
+}
+h3 { margin: 2.4rem 0 0.75rem; font: 700 1.125rem/1.5 var(--font-body); text-wrap: balance; }
+h4 { margin: 1.8rem 0 0.5rem; font: 600 1rem/1.5 var(--font-body); }
+.num { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+p { margin: 0.85em 0; }
+ul, ol { margin: 0.6em 0; padding-left: 1.4em; }
+li { margin: 0.3em 0; }
+li > ul, li > ol { margin: 0.25em 0 0.4em; }
+li::marker { color: var(--muted); }
+strong { font-weight: 700; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+code {
+    padding: 0.08em 0.35em;
+    border-radius: 4px;
+    background: var(--code);
+    font: 0.86em/1.5 var(--font-mono);
+    overflow-wrap: anywhere;
+}
+h2 code, h3 code { font-size: 0.82em; }
+
+/* The summary, above the contents */
+.lead {
+    margin-top: 1.5rem;
+    padding: 2px 20px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--surface);
+}
+.lead-title { margin: 1rem 0 0.25rem; padding-top: 0; border-top: 0; font-size: 1.25rem; }
+.callout {
+    margin: 1.2rem 0;
+    padding: 2px 16px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--rule));
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+/* Folds: details closed until the reader opens them. The whole line opens one, its chevron turns, and an open fold
+   keeps its edge round all it holds. The line says what is inside, with the counts beside it (under it on a phone). */
+details.fold {
+    margin: 0.75rem 0 1.1rem;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--surface);
+}
+details.fold[open] { border-color: color-mix(in srgb, var(--accent) 38%, var(--rule)); }
+details.fold > summary {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: baseline;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    list-style: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before {
+    content: "";
+    align-self: start;
+    width: 16px;
+    height: 16px;
+    margin-top: calc((1.5em - 16px) / 2);
+    background: var(--accent);
+    -webkit-mask: var(--chev) center / contain no-repeat;
+    mask: var(--chev) center / contain no-repeat;
+    transition: rotate 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+details.fold[open] > summary::before { rotate: 90deg; }
+/* hover only where there is one: on a touch screen it would stay lit after the tap */
+@media (hover: hover) {
+    details.fold > summary:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+    button.fold-all:hover { border-color: var(--accent); }
+}
+details.fold[open] > summary { border-bottom: 1px solid var(--rule); border-radius: 9px 9px 0 0; }
+.fold-label { font-weight: 600; }
+.fold-meta {
+    font: 0.75rem/1.5 var(--font-mono);
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.fold-body { padding: 2px 16px 6px; }
+@media (max-width: 560px) {
+    details.fold > summary { grid-template-columns: 16px minmax(0, 1fr); }
+    .fold-meta { grid-column: 2; white-space: normal; }
+    .fold-body { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { details.fold > summary::before { transition: none; } }
+/* open or fold all of them at once: under the title, and atop the contents rail */
+.fold-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 12px 0 0;
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+.fold-tools[hidden], button.fold-all[hidden] { display: none; }
+button.fold-all {
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 2px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--accent);
+    font: 600 0.8125rem/1.3 var(--font-body);
+    letter-spacing: 0;
+    cursor: pointer;
+}
+.rail button.fold-all { margin-left: auto; min-height: 28px; padding: 2px 10px; font-size: 0.75rem; }
+.layout[data-toc="folded"] .rail button.fold-all { display: none; }
+@media (pointer: coarse) { button.fold-all { min-height: 40px; } }
+/* on paper every fold is open (the page script opens them for printing; this covers browsers that style the part) */
+@media print {
+    .fold-tools, button.fold-all { display: none; }
+    details.fold > summary { grid-template-columns: minmax(0, 1fr) auto; }
+    details.fold > summary::before { display: none; }
+}
+@media print { details.fold::details-content { content-visibility: visible; } }
+
+/* Images: embedded in the page; images on consecutive lines sit side by side when there is room */
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 1rem 0 1.3rem; }
+figure.img { margin: 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); overflow: hidden; }
+figure.img img { display: block; width: 100%; height: auto; }
+figure.img figcaption { padding: 7px 12px; border-top: 1px solid var(--rule); font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+
+/* Code: one row per diff line, wrapped rather than scrolled */
+figure.code {
+    margin: 1rem 0 1.3rem;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--code);
+    overflow: hidden;
+}
+figure.code figcaption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--surface) 60%, var(--code));
+    font: 0.75rem/1.45 var(--font-mono);
+    color: var(--muted);
+}
+figcaption .path { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+figcaption .lang { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
+figure.code pre {
+    margin: 0;
+    font: 0.8125rem/1.7 var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+}
+figure.code code { display: block; padding: 0; border-radius: 0; background: none; font: inherit; }
+pre.plain { padding: 10px 14px; }
+pre.diff { padding: 8px 0; }
+.ln { display: block; padding: 0 14px 0 calc(14px + 1ch); text-indent: -1ch; }
+.ln.add { background: var(--add-bg); color: var(--add-ink); }
+.ln.del { background: var(--del-bg); color: var(--del-ink); }
+.ln.hunk { color: var(--hunk); }
+.ln.file { color: var(--accent); font-weight: 600; }
+button.copy {
+    min-height: 28px;
+    padding: 2px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--accent);
+    font: 600 0.75rem/1.3 var(--font-body);
+    cursor: pointer;
+}
+button.copy:hover { border-color: var(--accent); }
+
+/* Tables scroll inside their own box */
+.table-wrap {
+    margin: 1rem 0 1.3rem;
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--surface);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.65; }
+caption { padding: 10px 14px 4px; caption-side: top; text-align: left; font-size: 0.8125rem; color: var(--muted); }
+th, td { padding: 9px 14px; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+thead th { border-top: 0; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+td { font-variant-numeric: tabular-nums; }
+
+/* Findings: a severity chip beside each entry */
+ul.bugs { margin: 0.75rem 0 1.4rem; padding: 0; list-style: none; }
+ul.bugs > li {
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+}
+/* Two columns only when the entry really has a chip: without one (no p1/p2/p3, or no [[anchor]])
+   the li holds bare inline content, and a grid would make every text run, <strong> and <code> its own cell */
+ul.bugs > li:has(> .sev) {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    gap: 12px;
+}
+ul.bugs > li:last-child { border-bottom: 1px solid var(--rule); }
+ul.bugs.p1 { --sev: var(--p1); }
+ul.bugs.p2 { --sev: var(--p2); }
+ul.bugs.p3 { --sev: var(--p3); }
+.sev {
+    align-self: start;
+    justify-self: start;
+    margin-top: 0.3em;
+    padding: 3px 6px;
+    border: 1px solid color-mix(in srgb, var(--sev, var(--muted)) 40%, transparent);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--sev, var(--muted)) 12%, transparent);
+    color: var(--sev, var(--muted));
+    font: 600 0.75rem/1.2 var(--font-mono);
+}
+.bug-body { min-width: 0; }
+.bug-body > strong:first-child { margin-right: 0.5em; font-family: var(--font-mono); font-weight: 600; }
+.bug-body ul { margin: 0.35em 0 0; }
+
+/* Decisions waiting for the reader */
+.card.decision {
+    margin: 1rem 0 1.3rem;
+    padding: 2px 20px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--surface);
+}
+.card.decision h3 { margin-top: 1rem; }
+.card.decision li.item { margin: 0.45em 0; }
+.card.decision li::marker { color: var(--accent); }
+
+/* Contents */
+.toc-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    font: 600 0.75rem/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    color: var(--muted);
+}
+/* the rail's title stays in view while a long contents list scrolls under it (it holds the rail's top padding) */
+.rail .toc-title {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-bottom: 4px;
+    padding-block: 8px 6px;
+    background: var(--bg);
+}
+.toc-fold {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+}
+.toc-fold:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.toc-fold svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.toc-fold .chev { transform-box: fill-box; transform-origin: center; }
+.layout[data-toc="folded"] .toc-fold { border-color: var(--rule); background: var(--surface); }
+.layout[data-toc="folded"] .toc-fold .chev { transform: scaleX(-1); }
+@media (pointer: coarse) { .toc-fold { width: 40px; height: 40px; } }
+.toc ol { margin: 0; padding: 0; list-style: none; }
+.toc li { margin: 0; }
+.toc ol ol { margin: 2px 0 6px 10px; padding-left: 6px; border-left: 1px solid var(--rule); }
+.toc a {
+    display: block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.toc ol ol a { padding-block: 3px; font-size: 0.8125rem; }
+.toc a:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.toc a[aria-current="true"],
+.toc li:has(> ol a[aria-current="true"]) > a { color: var(--ink); }
+.toc a[aria-current="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+details.toc-mobile {
+    margin: 22px 0 0;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--surface);
+}
+details.toc-mobile summary { padding: 10px 14px; font-weight: 700; cursor: pointer; }
+details.toc-mobile nav { max-height: 60vh; overflow: auto; padding: 0 8px 10px; }
+
+.foot {
+    margin-top: 4rem;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+</style>
+
+<div class="page">
+    <div class="layout">
+        <aside class="rail">
+            <nav class="toc" aria-label="目录">
+                <p class="toc-title">
+                    <button type="button" class="toc-fold" aria-expanded="true" aria-label="收起目录" title="收起目录">
+                        <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.25" />
+                            <path d="M8 3.75v12.5" />
+                            <path class="chev" d="m13.5 7.75-2.25 2.25 2.25 2.25" />
+                        </svg>
+                    </button>
+                    <span>目录</span>
+                    <script>
+                        // a kept fold, before the list below is drawn; inside the title, no element of the page
+                        // changes its place among its siblings (notes find their elements by that place)
+                        try {
+                            // folded unless this reader opened it before (user 2026-12-01: the contents start folded)
+                            const layout = document.currentScript.closest('.layout');
+                            let open = false;
+                            try {
+                                open = localStorage.getItem('report-toc') === 'open';
+                            } catch {}
+                            if (!open) layout.dataset.toc = 'folded';
+                        } catch {}
+                    </script>
+                    <button type="button" class="fold-all" hidden>全部展开</button>
+                </p>
+                {toc}
+            </nav>
+        </aside>
+        <main>
+            <header class="masthead">
+                <p class="eyebrow"><time>{date}</time></p>
+                <h1>{title}</h1>
+                <p class="meta">源稿 <code>{source}</code></p>
+                <p class="fold-tools" hidden>
+                    <span>细节收在 ▸ 里，共 <span class="fold-count"></span> 处，点标题行展开</span>
+                    <button type="button" class="fold-all">全部展开</button>
+                </p>
+            </header>
+            {lead}
+            <details class="toc-mobile"><summary>目录</summary><nav class="toc" aria-label="目录">{toc}</nav></details>
+            {body}
+            <footer class="foot">
+                <p>批注：选中文字点「批注这段」，或点右下角「批注」再点内容，也可以直接「留言」。「清单」里可以用 ↑ ↓ 或拖动调顺序。写完点右下角「复制全部」，粘贴到对话里。搜索：按 Ctrl+F（Mac 上 ⌘F），或点右下角的放大镜。</p>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<script>
+(() => {
+    // Mark the contents entry for the part being read, in the rail and in the phone contents.
+    const links = new Map();
+    for (const a of document.querySelectorAll('.toc a[href^="#"]')) {
+        const id = decodeURIComponent(a.getAttribute('href').slice(1));
+        if (!links.has(id)) links.set(id, []);
+        links.get(id).push(a);
+    }
+    let current = null;
+    const mark = (id) => {
+        if (id === current) return;
+        for (const a of links.get(current) || []) a.removeAttribute('aria-current');
+        current = id;
+        for (const a of links.get(id) || []) a.setAttribute('aria-current', 'true');
+    };
+    if ('IntersectionObserver' in window) {
+        const watcher = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) if (entry.isIntersecting) mark(entry.target.id);
+            },
+            { rootMargin: '-12% 0px -78% 0px' }
+        );
+        for (const id of links.keys()) {
+            const el = document.getElementById(id);
+            if (el) watcher.observe(el);
+        }
+    }
+
+    // Copy a shell command; where the clipboard is refused, select it for a manual copy.
+    for (const button of document.querySelectorAll('button.copy')) {
+        button.addEventListener('click', () => {
+            const code = button.closest('figure').querySelector('code');
+            const settle = (label) => {
+                button.textContent = label;
+                setTimeout(() => (button.textContent = '复制'), 1800);
+            };
+            const select = () => {
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                getSelection().removeAllRanges();
+                getSelection().addRange(range);
+                settle('已选中，请手动复制');
+            };
+            try {
+                navigator.clipboard.writeText(code.textContent).then(() => settle('已复制'), select);
+            } catch {
+                select();
+            }
+        });
+    }
+
+    // Close the phone contents after a jump.
+    const phoneToc = document.querySelector('details.toc-mobile');
+    if (phoneToc) phoneToc.addEventListener('click', (event) => event.target.closest('a') && (phoneToc.open = false));
+
+    // Fold the contents rail down to its button and open it again. Each reader's choice is kept in this browser
+    // (it starts folded until a reader opens it, also where storage is blocked); the script in the rail's title applies it.
+    const fold = document.querySelector('.toc-fold');
+    if (fold) {
+        const layout = fold.closest('.layout');
+        const main = layout.querySelector('main');
+        const set = (folded) => {
+            const label = folded ? '展开目录' : '收起目录';
+            if (folded) layout.dataset.toc = 'folded';
+            else delete layout.dataset.toc;
+            fold.setAttribute('aria-expanded', String(!folded));
+            fold.setAttribute('aria-label', label);
+            fold.title = label;
+        };
+        set(layout.dataset.toc === 'folded');
+        fold.addEventListener('click', () => {
+            const folded = layout.dataset.toc !== 'folded';
+            // The text column may change width and wrap again. What is being read stays where it is on screen, also
+            // while pictures above it that load late push the text, until the reader scrolls or a second passes; the
+            // browser's own scroll anchoring waits meanwhile, so every browser keeps the place the same way.
+            const box = main.getBoundingClientRect();
+            const at = document.elementsFromPoint(box.left + box.width / 2, innerHeight / 3);
+            const el = at.find((e) => main.contains(e));
+            const want = el && el.getBoundingClientRect().top;
+            const html = document.documentElement;
+            html.style.overflowAnchor = 'none';
+            set(folded);
+            let [mine, off] = [scrollY, !el];
+            const hold = () => {
+                if (off || !el.isConnected || Math.abs(scrollY - mine) > 1) return (off = true);
+                scrollBy({ top: el.getBoundingClientRect().top - want, behavior: 'instant' });
+                mine = scrollY;
+            };
+            hold();
+            const watch = window.ResizeObserver && new ResizeObserver(hold);
+            if (watch) watch.observe(main);
+            setTimeout(() => {
+                if (watch) watch.disconnect();
+                html.style.overflowAnchor = '';
+            }, 1200);
+            try {
+                localStorage.setItem('report-toc', folded ? 'folded' : 'open');
+            } catch {}
+            // what is laid over the page by position (the annotation layer's numbers) follows
+            dispatchEvent(new Event('resize'));
+        });
+    }
+
+    // Folds (details.fold). A link or the address's #id that points into a closed fold opens it first, so the jump
+    // lands on something shown; the element is returned when a fold had to open for it.
+    const unfoldTo = (hash) => {
+        let [el, opened] = [null, false];
+        try {
+            el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+        } catch {}
+        for (let e = el && el.parentElement; e; e = e.parentElement)
+            if (e.localName === 'details' && !e.open) [e.open, opened] = [true, true];
+        return opened && el;
+    };
+    document.addEventListener(
+        'click',
+        (event) => {
+            const a = event.target.closest && event.target.closest('a[href^="#"]');
+            if (a) unfoldTo(a.getAttribute('href'));
+        },
+        true
+    );
+    const target = unfoldTo(location.hash);
+    if (target) target.scrollIntoView();
+    const folds = [...document.querySelectorAll('details.fold')];
+    if (folds.length) {
+        // the page tools: how many there are, and one button that opens them all or folds them all
+        const alls = [...document.querySelectorAll('button.fold-all')];
+        for (const el of [...alls, ...document.querySelectorAll('.fold-tools')]) el.hidden = false;
+        for (const el of document.querySelectorAll('.fold-count')) el.textContent = folds.length;
+        const sync = () => {
+            const open = folds.every((d) => d.open);
+            for (const b of alls) b.textContent = open ? '全部收起' : '全部展开';
+        };
+        sync();
+        document.addEventListener('toggle', (event) => event.target.matches?.('details.fold') && sync(), true);
+        // What is being read stays where it is on screen while folds above it open or close; when it goes into a
+        // fold that closes, that fold's line stays there instead. The browser's own scroll anchoring waits meanwhile.
+        const main = document.querySelector('main');
+        for (const b of alls)
+            b.addEventListener('click', () => {
+                const open = !folds.every((d) => d.open);
+                const box = main.getBoundingClientRect();
+                const at = document.elementsFromPoint(box.left + box.width / 2, innerHeight / 3);
+                let el = at.find((e) => main.contains(e));
+                for (let e = el; e && e !== main; e = e.parentElement) if (e.matches('details.fold')) el = e;
+                const want = el && el.getBoundingClientRect().top;
+                const html = document.documentElement;
+                html.style.overflowAnchor = 'none';
+                for (const d of folds) d.open = open;
+                if (el) scrollBy({ top: el.getBoundingClientRect().top - want, behavior: 'instant' });
+                setTimeout(() => (html.style.overflowAnchor = ''), 300);
+            });
+        // on paper every fold is open; the ones that were closed close again afterwards
+        let closed = [];
+        addEventListener('beforeprint', () => {
+            closed = folds.filter((d) => !d.open);
+            for (const d of closed) d.open = true;
+        });
+        addEventListener('afterprint', () => {
+            for (const d of closed) d.open = false;
+            closed = [];
+        });
+    }
+})();
+</script>

@@ -4,3 +4,8 @@ qa-shots/
 *.tsbuildinfo
 .DS_Store
 .idea/
+# shelf: agent 读的根目录协议副本与技能链接不入项目库（正本在 ai/ 里）
+/CLAUDE.md
+/AGENTS.md
+/.claude/skills
+/.agents/skills
